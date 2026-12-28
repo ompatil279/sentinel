@@ -8,3 +8,4 @@
 - Step 04 adds account screens for sign-in, organization switching, invitation creation and acceptance, and logout.
 - Step 04 adds optional OpenID Connect and requires the configured provider MFA assurance claim for SSO accounts.
 - Step 05 adds a protected Command Centre, synthetic summaries, keyboard commands and membership-scoped layouts.
+- Step 06 adds the event envelope, tenant policies, composite references, evidence holds and retention settings.

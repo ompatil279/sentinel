@@ -32,6 +32,12 @@ Step 04 verified at add259c7db7e01b9f65c5cd7892327aa260503aa.
 
 13 Python and 12 Chromium tests passed. Build, lint and type checks passed. Verified all window totals, signed-out redirect, palette selection, persistence on reload and independent organization and user settings. [Desktop](screenshots/dashboard-1440.png) · [Mobile](screenshots/dashboard-390.png) · [PR draft](pr-05.md). Fixtures remain synthetic. Next reconcile origin and apply Step 06.
 
+Step 05 verified at 80ce08633bdd1d43188659cde0e1631970a60a7d.
+
+## Step 06 receipt
+
+Migration 003 tested from an empty database and in an isolated Step 04 schema with an existing organization. Verified pooled connection reuse, missing context, tenant boundaries, duplicate IDs and held evidence. The runtime role is scoped to telemetry. See architecture notes on deployment permissions. No UI changes. Next verify the remote, then Step 07.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup
@@ -39,7 +45,7 @@ Step 04 verified at add259c7db7e01b9f65c5cd7892327aa260503aa.
 - [x] 03 · Premium landing page
 - [x] 04 · Authentication and organization management
 - [x] 05 · Dashboard foundation
-- [ ] 06 · Database architecture
+- [x] 06 · Database architecture
 - [ ] 07 · Synthetic enterprise data generator
 - [ ] 08 · Real-time event ingestion
 - [ ] 09 · Live event monitoring

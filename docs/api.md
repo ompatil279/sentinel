@@ -35,3 +35,7 @@ GET /api/auth/provider reports whether SSO is enabled. When enabled, GET /api/au
 GET /api/dashboard/summary?window=24h accepts 1h, 24h and 7d. Each response contains 30 equal time buckets from the same synthetic week and an event total equal to their sum. Posture, incident count, risk and SLA are illustrative values by window. Endpoint and source cards represent the end of the sample.
 
 POST /api/dashboard/layout accepts organization (the current UUID) and widgets (a nonempty ordered subset of the seven widget names). Send the same CSRF and Origin headers as identity requests. A stale organization returns 409. The session determines both preference keys.
+
+## Event envelope v1
+
+The internal gateway.events.Event model requires org_id, event_id, source_id, timezone-aware occurred_at and received_at, integer severity 0–5, category and provenance. Optional identity_id and asset_id identify related entities. Synthetic events require run_id. All identifiers are UUIDs. Payload is an object. Unknown envelope fields are rejected. This is OCSF-inspired and does not assert full standard conformance. Ingestion will control tenant, source and receipt time.

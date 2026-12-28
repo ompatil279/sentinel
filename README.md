@@ -54,3 +54,5 @@ Leave OIDC_ISSUER unset for offline mode. For an authorized test provider config
 An operator can run `PYTHONPATH=services/api-gateway uv run python -m gateway.provision` to bind a new synthetic Viewer to a specific issuer, provider subject and organization UUID. Password users are separate. The local tests mock provider responses. Verify the actual provider policy and callback in an authorized environment before rollout.
 
 After migration and sign-in, choose Command Centre. Use Ctrl+K or Command+K for the palette. Use the sliders button to hide or move widgets. Save layout writes only your active membership preferences.
+
+Migration 003 needs a dedicated local cluster with permission to create the restricted sentinel_telemetry role. See docs/architecture.md for the trust boundary.
