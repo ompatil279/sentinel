@@ -56,6 +56,12 @@ Step 08 projection verified at ff938dcd4fa294baea95d6bba275f7efef57cc54.
 
 19 Python and 12 browser tests passed alongside production build, lint and types. Replay started at 80 rows. While paused, ten unique records and two duplicates were submitted. Resume yielded 90 distinct records. Verified category persistence, drawer dismissal and a second organization with a clean feed. [Desktop](screenshots/events-1440.png) · [Mobile](screenshots/events-390.png). Next Step 10.
 
+Step 09 verified at 932acb9d907187d74a381563a8af77a8b687e813.
+
+## Step 10 receipt
+
+Rendered the lazy globe on desktop and mobile with software WebGL. Eight offices summed to 80 simulated events. Checked filters, manual playback, reduced motion mode, context loss, table fallback and canvas removal. Production build, lint, types, 19 Python, 12 Chromium and 2 Go tests passed. Hardware GPU performance remains unmeasured. [Desktop](screenshots/globe-1440.png) · [Mobile](screenshots/globe-390.png) · [PR draft](pr-10.md). Next Step 11.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup
@@ -67,7 +73,7 @@ Step 08 projection verified at ff938dcd4fa294baea95d6bba275f7efef57cc54.
 - [x] 07 · Synthetic enterprise data generator
 - [x] 08 · Real-time event ingestion
 - [x] 09 · Live event monitoring
-- [ ] 10 · Interactive 3D globe
+- [x] 10 · Interactive 3D globe
 - [ ] 11 · Log search and filtering
 - [ ] 12 · Defensive detection engine
 - [ ] 13 · Risk scoring system

@@ -34,6 +34,10 @@ def clean(payload: dict[str, Any]) -> dict[str, Any]:
     safe: dict[str, Any] = {}
     if payload.get("office") in OFFICES:
         safe["office"] = payload["office"]
+    if payload.get("destination") in OFFICES:
+        safe["destination"] = payload["destination"]
+    if payload.get("location_status") in ("verified", "approximate"):
+        safe["location_status"] = payload["location_status"]
     if type(payload.get("bytes")) is int and 0 <= payload["bytes"] < 2**63:
         safe["bytes"] = payload["bytes"]
     for field in ["app_id", "server_id"]:

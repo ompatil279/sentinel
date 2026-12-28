@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 for (const width of [390, 1440])
   test("organization lifecycle " + width, async ({ page }) => {
+    test.setTimeout(60000);
     const password = randomUUID(),
       email = randomUUID() + "@example.org";
     execFileSync(
@@ -90,6 +91,10 @@ ${code}`,
         'register(org,"small")\nprint(json.dumps([e.model_dump(mode="json") for e,_ in itertools.islice(history("small",42,inventory("small")),80)]))',
       ),
     );
+    for (const row of records)
+      if (row.category === "transfer")
+        row.payload.destination =
+          row.payload.office === "Delhi" ? "Kochi" : "Delhi";
     const csrf = (await (await page.request.get("/api/auth/challenge")).json())
       .csrf;
     const ingest = await page.request.post("/api/dashboard/ingest", {
@@ -129,6 +134,33 @@ ${code}`,
     });
     await page.getByText("Pause", { exact: true }).click();
     await expect(page.getByRole("status")).toHaveText("Paused");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.getByText("Event globe").click();
+    await expect(page.getByLabel("Country")).toBeVisible();
+    await page.getByLabel("Country").selectOption("India");
+    const totals = await page
+      .locator(".geo tbody td:last-child")
+      .allTextContents();
+    expect(totals.reduce((n, v) => n + Number(v), 0)).toBe(80);
+    await expect(page.locator(".earth canvas")).toBeVisible({ timeout: 10000 });
+    await page.waitForTimeout(1000);
+    await page.screenshot({
+      path: "test-results/globe-" + width + ".png",
+      fullPage: true,
+    });
+    await page.getByLabel("Minimum severity").selectOption("2");
+    await expect(page.getByText("No mapped events")).toBeVisible();
+    await page.getByLabel("Minimum severity").selectOption("0");
+    await page.getByText("Play timeline").click();
+    await page.getByText("Pause playback").click();
+    await expect(page.getByText("Play timeline")).toBeVisible();
+    await page
+      .locator(".earth canvas")
+      .evaluate((c) => c.dispatchEvent(new Event("webglcontextlost")));
+    await expect(page.getByText(/3D view unavailable/)).toBeVisible();
+    await expect(page.getByLabel("Office totals")).toBeVisible();
+    await page.getByText("Back to feed").click();
+    await expect(page.locator(".earth canvas")).toHaveCount(0);
     const later = JSON.parse(
       runFixture(
         'print(json.dumps([e.model_dump(mode="json") for e,_ in itertools.islice(history("small",42,inventory("small")),78,90)]))',

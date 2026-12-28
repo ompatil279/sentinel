@@ -13,3 +13,4 @@
 - Step 08 adds scoped batch ingestion, the PostgreSQL outbox, WebSocket delivery and stored dashboard throughput.
 - Adds an isolated, synthetic-only Kafka load profile with Go projection, bounded retries and ClickHouse replay deduplication.
 - Step 09 adds virtualized monitoring, pause and resume, scoped category filters, network totals and event details.
+- Step 10 adds a lazy 3D office globe, counts by country, transfer arcs, timeline playback and a fallback table.

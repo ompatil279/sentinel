@@ -4,7 +4,10 @@ export default defineConfig({
   workers: 1,
   use: {
     baseURL: "http://127.0.0.1:3000",
-    launchOptions: { executablePath: process.env.CHROMIUM },
+    launchOptions: {
+      args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
+      executablePath: process.env.CHROMIUM,
+    },
   },
   webServer: [
     {

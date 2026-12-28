@@ -142,3 +142,63 @@
     font-size: 16px;
   }
 }
+.geo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(335px, 1fr);
+}
+.earth {
+  position: relative;
+  background: radial-gradient(circle, #0f4e70 0%, #062644 50%, #050c19 70%);
+  min-height: 460px;
+  overflow: hidden;
+  color: #bfeaff;
+}
+.earth > div {
+  position: absolute !important;
+  inset: 0;
+}
+.earthlabel {
+  position: absolute;
+  bottom: 18px;
+  left: 20px;
+  font-size: 12px;
+  pointer-events: none;
+}
+.geoInfo {
+  padding: 24px;
+}
+.geoInfo h2 {
+  font-size: 24px;
+  margin: 0 0 18px;
+}
+.geoInfo select {
+  padding: 9px 12px;
+  background: var(--background);
+  color: var(--foreground);
+  border-radius: 7px;
+  border: 1px solid var(--line);
+}
+.geoInfo input {
+  accent-color: var(--cyan);
+}
+.geoInfo :is(td, th) {
+  padding: 7px 0 !important;
+}
+.geoInfo summary {
+  padding: 12px 0;
+  display: list-item;
+}
+@media (max-width: 760px) {
+  .geo {
+    grid-template-columns: 100%;
+  }
+  .earth {
+    min-height: 340px;
+  }
+  .geoInfo {
+    padding: 16px;
+  }
+  .events .control {
+    font-size: 12px;
+  }
+}

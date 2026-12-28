@@ -13,6 +13,11 @@ import {
 } from "lucide-react";
 import { z } from "zod";
 import "./events.css";
+import dynamic from "next/dynamic";
+const Globe = dynamic(() => import("./globe"), {
+  ssr: false,
+  loading: () => <div role="status">Loading geography…</div>,
+});
 
 const item = z.object({
   event_id: z.string().uuid(),
@@ -28,9 +33,11 @@ const item = z.object({
   payload: z.object({
     bytes: z.number().optional(),
     office: z.string().optional(),
+    destination: z.string().optional(),
+    location_status: z.string().optional(),
   }),
 });
-type Item = z.infer<typeof item>;
+export type Item = z.infer<typeof item>;
 const packet = z.object({ organization: z.string(), events: z.array(item) });
 const options = [
   "All",
@@ -47,6 +54,7 @@ const label = (s: string) => s.replaceAll("_", " ");
 const size = 64;
 export default function Live() {
   const [rows, set] = useState<Item[]>([]);
+  const [map, openMap] = useState(false);
   const [category, filter] = useState("All");
   const [paused, pause] = useState(false);
   const [state, status] = useState("Connecting");
@@ -165,6 +173,9 @@ export default function Live() {
       <main className="wrap events">
         <div className="flex flex-wrap gap-4 items-center justify-between">
           <h1>Live events</h1>
+          <Button variant="outline" onClick={() => openMap(!map)}>
+            {map ? "Back to feed" : "Event globe"}
+          </Button>
           <div className="flex gap-3 items-center">
             <span
               className={state === "Connected" ? "good" : "warn"}
@@ -187,103 +198,115 @@ export default function Live() {
             </Button>
           </div>
         </div>
-        <div className="stats">
-          <section>
-            <Radio />
-            Visible events<strong>{visible.length}</strong>
-          </section>
-          <section>
-            <Monitor />
-            Affected assets
-            <strong>
-              {new Set(visible.map((r) => r.asset_id).filter(Boolean)).size}
-            </strong>
-          </section>
-          <section>
-            <ArrowRightLeft />
-            Network transfers
-            <strong>
-              {flows.length} ·{" "}
-              {(
-                flows.reduce((n, r) => n + (r.payload.bytes ?? 0), 0) / 1048576
-              ).toFixed(2)}{" "}
-              MiB
-            </strong>
-          </section>
-        </div>
-        <section>
-          <div className="feedbar">
-            <select
-              aria-label="Category"
-              value={category}
-              onChange={(e) => {
-                filter(e.target.value);
-                list.current?.scrollTo(0, 0);
-                try {
-                  localStorage.setItem(scope.current, e.target.value);
-                } catch {}
-              }}
-            >
-              {options.map((o) => (
-                <option key={o} value={o}>
-                  {o === "All" ? "All categories" : label(o)}
-                </option>
-              ))}
-            </select>
-            <span>Newest first · {rows.length} / 2,000 buffered</span>
-          </div>
-          <div
-            ref={list}
-            className="feed"
-            tabIndex={0}
-            role="region"
-            aria-label="Event feed"
-            onScroll={(e) => scroll(e.currentTarget.scrollTop)}
-          >
-            {!visible.length ? (
-              <div className="p-6">
-                {category === "All"
-                  ? "Waiting for events"
-                  : "No matching events"}
+        {map ? (
+          <Globe rows={visible} />
+        ) : (
+          <>
+            <div className="stats">
+              <section>
+                <Radio />
+                Visible events<strong>{visible.length}</strong>
+              </section>
+              <section>
+                <Monitor />
+                Affected assets
+                <strong>
+                  {new Set(visible.map((r) => r.asset_id).filter(Boolean)).size}
+                </strong>
+              </section>
+              <section>
+                <ArrowRightLeft />
+                Network transfers
+                <strong>
+                  {flows.length} ·{" "}
+                  {(
+                    flows.reduce((n, r) => n + (r.payload.bytes ?? 0), 0) /
+                    1048576
+                  ).toFixed(2)}{" "}
+                  MiB
+                </strong>
+              </section>
+            </div>
+            <section>
+              <div className="feedbar">
+                <select
+                  aria-label="Category"
+                  value={category}
+                  onChange={(e) => {
+                    filter(e.target.value);
+                    list.current?.scrollTo(0, 0);
+                    try {
+                      localStorage.setItem(scope.current, e.target.value);
+                    } catch {}
+                  }}
+                >
+                  {options.map((o) => (
+                    <option key={o} value={o}>
+                      {o === "All" ? "All categories" : label(o)}
+                    </option>
+                  ))}
+                </select>
+                <span>Newest first · {rows.length} / 2,000 buffered</span>
               </div>
-            ) : (
               <div
-                style={{ height: visible.length * size, position: "relative" }}
+                ref={list}
+                className="feed"
+                tabIndex={0}
+                role="region"
+                aria-label="Event feed"
+                onScroll={(e) => scroll(e.currentTarget.scrollTop)}
               >
-                {visible.slice(start, start + 14).map((row, i) => (
-                  <button
-                    key={row.event_id}
-                    style={{ top: (start + i) * size, height: size }}
-                    className="feedrow"
-                    onClick={() => {
-                      select(row);
-                      drawer.current?.showModal();
+                {!visible.length ? (
+                  <div className="p-6">
+                    {category === "All"
+                      ? "Waiting for events"
+                      : "No matching events"}
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      height: visible.length * size,
+                      position: "relative",
                     }}
                   >
-                    <span>
-                      <strong>{label(row.category)}</strong>
-                      <small>
-                        {row.provenance} · S{row.severity}
-                      </small>
-                    </span>
-                    <span>
-                      {row.asset ?? "Unassigned"}
-                      <small>{row.identity ?? "Unknown"}</small>
-                    </span>
-                    <span>
-                      {new Date(row.occurred_at).toISOString().slice(11, 19)}{" "}
-                      UTC
-                      <small className={delayed(row) ? "warn" : "good"}>
-                        {delayed(row) ? "Delayed" : "On time"}
-                      </small>
-                    </span>
-                    <ChevronRight size={16} />
-                  </button>
-                ))}
+                    {visible.slice(start, start + 14).map((row, i) => (
+                      <button
+                        key={row.event_id}
+                        style={{ top: (start + i) * size, height: size }}
+                        className="feedrow"
+                        onClick={() => {
+                          select(row);
+                          drawer.current?.showModal();
+                        }}
+                      >
+                        <span>
+                          <strong>{label(row.category)}</strong>
+                          <small>
+                            {row.provenance} · S{row.severity}
+                          </small>
+                        </span>
+                        <span>
+                          {row.asset ?? "Unassigned"}
+                          <small>{row.identity ?? "Unknown"}</small>
+                        </span>
+                        <span>
+                          {new Date(row.occurred_at)
+                            .toISOString()
+                            .slice(11, 19)}{" "}
+                          UTC
+                          <small className={delayed(row) ? "warn" : "good"}>
+                            {delayed(row) ? "Delayed" : "On time"}
+                          </small>
+                        </span>
+                        <ChevronRight size={16} />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-        </section>
+            </section>
+          </>
+        )}
         <dialog
           ref={drawer}
           onClose={() => select(null)}

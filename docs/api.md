@@ -55,3 +55,5 @@ Connect to /api/dashboard/stream?cursor=0 using a same-origin WebSocket with the
 The optional load profile publishes a reduced synthetic envelope to sentinel-synthetic-v1. The Go projection accepts only organization, run and event UUIDs, numeric severity, supported category and synthetic provenance. It does not copy payloads. This profile has no public API.
 
 GET /api/auth/me includes the user UUID for per-membership browser preferences. Stream rows include the linked asset and identity external IDs. Detail fields are restricted to the event schema and allowed payload fields. The feed uses the last accepted cursor when it reconnects, with exponential retry capped at eight seconds.
+
+Optional payload.destination identifies a supported destination office. Optional location_status can be verified or approximate for an authorized record. This is a source attestation, not independent verification. Synthetic provenance always takes priority. Unsupported locations fall into Unknown. The map does not transmit records to a geocoding service.
