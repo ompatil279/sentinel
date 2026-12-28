@@ -1,0 +1,48 @@
+import asyncio
+import os
+from typing import Literal
+
+import psycopg
+from dotenv import load_dotenv
+from fastapi import FastAPI, Response
+from pydantic import BaseModel
+
+load_dotenv()
+app = FastAPI(title="Sentinel AI", version="0.1.0")
+
+
+class Health(BaseModel):
+    status: Literal["ok"] = "ok"
+
+
+class Readiness(BaseModel):
+    status: Literal["ready", "unavailable"]
+
+
+@app.get("/health")
+async def health(response: Response) -> Health:
+    response.headers["Cache-Control"] = "no-store"
+    return Health()
+
+
+async def check_database() -> bool:
+    url = os.getenv("DATABASE_URL")
+    if not url:
+        return False
+    async with await psycopg.AsyncConnection.connect(
+        url, connect_timeout=2, autocommit=True
+    ) as connection:
+        cursor = await connection.execute("SELECT 1")
+        return await cursor.fetchone() == (1,)
+
+
+@app.get("/ready", responses={503: {"model": Readiness}})
+async def ready(response: Response) -> Readiness:
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        if await asyncio.wait_for(check_database(), timeout=3):
+            return Readiness(status="ready")
+    except (psycopg.Error, TimeoutError):
+        pass
+    response.status_code = 503
+    return Readiness(status="unavailable")

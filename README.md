@@ -1,0 +1,37 @@
+# Sentinel AI
+Detect. Investigate. Defend.
+
+A local-first defensive telemetry project. The initial dashboard checks the actual API and database. Use isolated demo data only.
+
+## Quickstart
+
+From the repository root with Node 24, Python 3.12, uv and Docker Compose v2, on a fresh checkout:
+
+```sh
+cp .env.example .env
+docker compose --env-file .env -f infrastructure/docker/compose.yaml up -d --wait
+uv sync --locked
+npm ci
+npm run build
+uv run uvicorn gateway.main:app --app-dir services/api-gateway
+```
+
+In another shell at the root run `npm start` and open http://127.0.0.1:3000. Use `npm run dev` for development. Keep demo credentials local. For an existing PostgreSQL instance skip Compose and set DATABASE_URL in .env. Override GATEWAY_URL in the Next.js process environment for a different API origin.
+
+## Verify
+
+Leave the database running and stop both app servers before the browser suite. Playwright starts the production build and API itself.
+
+```sh
+uv run ruff check services tests
+uv run mypy services tests
+uv run pytest -q
+npm run lint
+npm run typecheck
+npx playwright install chromium
+npx playwright test
+```
+
+For a manual outage exercise run both app servers, stop the disposable database with `docker compose --env-file .env -f infrastructure/docker/compose.yaml stop postgres`, refresh, then run the same command with `start postgres` and refresh again. Expect degraded status followed by recovery. The automated stop test is opt-in for a disposable native cluster only. It requires PGDATA and TEST_PG_CTL pointing to its pg_ctl binary. CI checks the Compose outage separately.
+
+[Implementation tracker](docs/progress.md) · [API](docs/api.md) · [Architecture](docs/architecture.md) · [Changes](CHANGELOG.md)

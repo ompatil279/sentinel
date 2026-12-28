@@ -1,0 +1,38 @@
+name: Sentinel checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          cp .env.example .env
+          docker compose --env-file .env -f infrastructure/docker/compose.yaml up -d --wait
+          uv sync --locked
+          npm ci
+      - run: |
+          uv run ruff check services tests
+          uv run mypy services tests
+          uv run pytest -q
+          npm run lint
+          npm run typecheck
+          npm run build
+      - run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - run: |
+          uv run uvicorn gateway.main:app --app-dir services/api-gateway &
+          curl --retry 10 --retry-connrefused -fsS localhost:8000/ready
+          docker compose --env-file .env -f infrastructure/docker/compose.yaml stop postgres
+          curl -fsS localhost:8000/health
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/ready)" = 503

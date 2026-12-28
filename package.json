@@ -1,0 +1,25 @@
+{
+  "name": "sentinel-ai",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @sentinel/dashboard",
+    "start": "npm run start -w @sentinel/dashboard",
+    "dev": "npm run dev -w @sentinel/dashboard",
+    "lint": "eslint apps packages tests",
+    "typecheck": "tsc --noEmit -p apps/dashboard"
+  },
+  "devDependencies": {
+    "eslint": "^9",
+    "eslint-config-next": "16.5.3",
+    "typescript": "^5.9",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@playwright/test": "^1.56",
+    "prettier": "^3"
+  }
+}
