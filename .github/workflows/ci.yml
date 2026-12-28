@@ -36,3 +36,18 @@ jobs:
           docker compose --env-file .env -f infrastructure/docker/compose.yaml stop postgres
           curl -fsS localhost:8000/health
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/ready)" = 503
+  projection:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/projection
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: services/projection/go.mod
+          cache-dependency-path: services/projection/go.sum
+      - run: |
+          go vet ./...
+          go test ./...
+          go build -o "$RUNNER_TEMP/projection" .

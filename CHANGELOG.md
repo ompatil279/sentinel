@@ -11,3 +11,4 @@
 - Step 06 adds the event envelope, tenant policies, composite references, evidence holds and retention settings.
 - Step 07 adds a deterministic NovaTech CLI with separate reference labels and a 90-day full profile.
 - Step 08 adds scoped batch ingestion, the PostgreSQL outbox, WebSocket delivery and stored dashboard throughput.
+- Adds an isolated, synthetic-only Kafka load profile with Go projection, bounded retries and ClickHouse replay deduplication.

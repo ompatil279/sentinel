@@ -1,0 +1,57 @@
+package main
+
+import (
+	"context"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/twmb/franz-go/pkg/kfake"
+	"github.com/twmb/franz-go/pkg/kgo"
+)
+
+const valid = `{"org_id":"00000000-0000-0000-0000-000000000001","event_id":"00000000-0000-0000-0000-000000000002","run_id":"00000000-0000-0000-0000-000000000003","severity":1,"category":"transfer","provenance":"synthetic","payload":{"token":"private"}}`
+
+func TestRestricted(t *testing.T) {
+	for _, input := range []string{"{}", strings.Replace(valid, "synthetic", "authorized", 1), strings.Replace(valid, "transfer", "bad", 1)} {
+		if _, err := project([]byte(input)); err == nil {
+			t.Fatal("invalid record accepted")
+		}
+	}
+}
+func TestProjection(t *testing.T) {
+	cluster := kfake.MustCluster(kfake.NumBrokers(1), kfake.SeedTopics(1, topic))
+	defer cluster.Close()
+	client, err := kgo.NewClient(kgo.SeedBrokers(cluster.ListenAddrs()...), kgo.ConsumeTopics(topic), kgo.ConsumerGroup("test"), kgo.DisableAutoCommit(), kgo.BlockRebalanceOnPoll())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	var attempts atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if attempts.Add(1) < 3 {
+			http.Error(w, "unavailable", 503)
+			return
+		}
+		raw, _ := io.ReadAll(r.Body)
+		if r.URL.Query().Get("query") != insertQuery || strings.Contains(string(raw), "private") || !strings.Contains(string(raw), "transfer") {
+			t.Error("unexpected projection")
+		}
+	}))
+	defer server.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err = produce(ctx, client, strings.NewReader(valid+"\n")); err != nil {
+		t.Fatal(err)
+	}
+	if err = consume(ctx, client, sink{server.URL, "test"}); err != nil {
+		t.Fatal(err)
+	}
+	if attempts.Load() != 3 {
+		t.Fatal("retry count")
+	}
+}

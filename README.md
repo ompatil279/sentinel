@@ -79,3 +79,17 @@ uv run python -m gateway.ingest
 ```
 
 Use the same profile as the fixture. Keep the worker running while submitting events.jsonl in batches via the [intake API](docs/api.md). The account Playwright test exercises a complete 80-record batch, worker restart and WebSocket read. The dashboard reports received events for a selected window, including late arrivals. Never import synthetic fixtures into a real organization.
+
+### Optional local load profile
+
+Use generated events only. This independent path exercises Kafka and ClickHouse without touching the PostgreSQL application. Set CLICKHOUSE_PASSWORD in the shell, generate the small fixture and install Go 1.26 or later. Run from the repository root.
+
+```sh
+docker compose -f infrastructure/docker/load.yaml --profile load up -d
+cd services/projection
+go test ./...
+go run . -publish < ../../data/small42/events.jsonl
+go run .
+```
+
+Start after both services accept connections. Kafka is plaintext on loopback. The consumer commits offsets after a successful HTTP insert and exits on a persistent failure. Restart it after correcting the sink. Use `SELECT count() FROM synthetic_events FINAL` in ClickHouse for deduplicated counts. Replaying the same run should not change this count. Remove containers with `docker compose -f infrastructure/docker/load.yaml --profile load down` from the root.

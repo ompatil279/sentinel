@@ -46,9 +46,9 @@ Step 06 verified at 362de3e472bb113da8dd3d22caccf5d4c25c65e6.
 
 Step 07 verified at bd3a6cf8c168b9e4abc302f84bf01a16daf154e1.
 
-## Step 08 in progress
+## Step 08 receipt
 
-Local PostgreSQL path passed 19 Python and 12 Chromium tests. Verified duplicates, late arrival, invalid data, payload filtering, forced retry, worker restart, scoped WebSocket and 80-event dashboard reconciliation. Build, lint and types passed. [Mobile](screenshots/stored-390.png) · [Desktop](screenshots/stored-1440.png). Optional Kafka projection remains.
+Local PostgreSQL path passed 19 Python and 12 Chromium tests. Verified duplicates, late arrival, invalid data, payload filtering, forced retry, worker restart, scoped WebSocket and 80-event dashboard reconciliation. Build, lint and types passed. [Mobile](screenshots/stored-390.png) · [Desktop](screenshots/stored-1440.png). Local path verified at 2c1d7904df39b3a2470498e0d9c767be413102d9. Go build, vet and two tests passed against a protocol test broker and HTTP sink with two injected failures. The embedded ClickHouse engine returned 1,200 unique rows after two inserts of the same 1,200 records. YAML parsed. Docker, actual broker and ClickHouse server integration remain unverified. Next is Step 09.
 
 ## Guide sequence
 
@@ -59,7 +59,7 @@ Local PostgreSQL path passed 19 Python and 12 Chromium tests. Verified duplicate
 - [x] 05 · Dashboard foundation
 - [x] 06 · Database architecture
 - [x] 07 · Synthetic enterprise data generator
-- [ ] 08 · Real-time event ingestion
+- [x] 08 · Real-time event ingestion
 - [ ] 09 · Live event monitoring
 - [ ] 10 · Interactive 3D globe
 - [ ] 11 · Log search and filtering
