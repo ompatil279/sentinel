@@ -2,7 +2,16 @@
 name = "sentinel-api"
 version = "0.1.0"
 requires-python = ">=3.12,<3.14"
-dependencies = ["fastapi>=0.120", "uvicorn>=0.36", "psycopg[binary]>=3.2", "python-dotenv>=1"]
+dependencies = [
+    "fastapi>=0.120",
+    "uvicorn>=0.36",
+    "psycopg[binary]>=3.2",
+    "python-dotenv>=1",
+    "argon2-cffi>=25.1.0",
+    "authlib>=1.10.0",
+    "itsdangerous>=2.2.0",
+    "email-validator>=2.4.0",
+]
 
 [dependency-groups]
 dev = ["pytest>=8", "httpx>=0.28,<1", "ruff", "mypy"]

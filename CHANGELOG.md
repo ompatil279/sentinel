@@ -4,3 +4,4 @@
 - Step 02 introduces shared theme tokens, navigation, cards, severity badges, accessible data tables and dialogs, and hourly activity charts.
 - Step 03 adds an interactive incident tour with an evidence summary and three-event replay. The status page moves to /health.
 - Step 04 adds transactional migrations for identity, membership, invitations, sessions and audit history.
+- Step 04 supports password login, expiring local invitations, session rotation, role checks and audited organization changes.

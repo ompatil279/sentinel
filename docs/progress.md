@@ -22,7 +22,9 @@ Step 03 verified at 7403e4b7014e061382579fb578e5272651033fbe.
 
 ## Step 04 in progress
 
-Identity migration and runner tested on native PostgreSQL 19, including replay, team scope and missing membership. Remaining work includes session and invitation flows, permissions, provider login, UI and acceptance checks.
+Migration verified at a1c0d04a7c51d16bb6c781dd90fb87fcb9b41a6e. Password API tested for enrollment, rejection, expiry, CSRF, session rotation, revocation and scoped permissions. Browser identity screens and OIDC remain.
+
+Identity migration and runner tested on native PostgreSQL 19, including replay, team scope and missing membership.
 
 ## Guide sequence
 

@@ -11,3 +11,17 @@ FastAPI listens on port 8000 and serves OpenAPI at /docs. The dashboard listens 
 The component preview uses local synthetic values only. It makes no telemetry API requests.
 
 The dashboard page /health on port 3000 is distinct from the gateway liveness endpoint on port 8000. The tour on / reads static synthetic records and triggers no external actions.
+
+## Identity routes
+
+Use the dashboard origin (DASHBOARD_ORIGIN defaults to http://127.0.0.1:3000). GET /api/auth/challenge sets a host-only Secure cookie and returns csrf. Provide it as X-CSRF-Token with the matching Origin for JSON POST requests. GET /api/auth/me returns the active organization, memberships and effective permissions. All operations use the server session to determine the active tenant.
+
+| POST under /api/auth | JSON fields | Behavior |
+| --- | --- | --- |
+| login | email, password | Issues an eight-hour HttpOnly cookie |
+| invite | email, role | Owner or Admin generates one 24-hour token. Only Owner can invite Admin. No delivery. |
+| accept | email, password, token | Creates a user or verifies the existing password and joins a new organization |
+| switch | organization (UUID) | Checks membership and rotates the session |
+| logout | none | Revokes the current session |
+
+All roles can read summaries. Analysts can investigate, Auditors can review audits, Admins can do both and invite. Owners also have management rights. Restricted operations must request their permission via gateway.auth.session inside the transaction. Keep local until production controls and provider testing are complete.

@@ -40,3 +40,7 @@ For a manual outage exercise run both app servers, stop the disposable database 
 Open [/preview](http://127.0.0.1:3000/preview) to compare themes and inspect hourly values. The theme persists in local browser storage where available.
 
 The home page presents a synthetic product tour. Use Open sample event to inspect EVT-024. Select Simulation Lab to step through the timeline. The service dashboard is at [/health](http://127.0.0.1:3000/health).
+
+### Local identity setup
+
+After applying migrations, run `PYTHONPATH=services/api-gateway uv run python -m gateway.bootstrap` to create a new organization with a unique synthetic owner and a password of at least 12 characters. The CLI prompts without echoing the password. Use a separate disposable database for tests, which insert synthetic identities. No emails are sent.

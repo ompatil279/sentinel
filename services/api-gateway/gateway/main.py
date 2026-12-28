@@ -4,8 +4,12 @@ from typing import Literal
 
 import psycopg
 from dotenv import load_dotenv
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+
+from .auth import router
 
 load_dotenv()
 app = FastAPI(title="Sentinel AI", version="0.1.0")
@@ -46,3 +50,15 @@ async def ready(response: Response) -> Readiness:
         pass
     response.status_code = 503
     return Readiness(status="unavailable")
+
+
+app.include_router(router)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid_input(request: Request, exc: RequestValidationError) -> JSONResponse:
+    return JSONResponse(
+        {"detail": "Invalid request fields"},
+        status_code=422,
+        headers={"Cache-Control": "no-store"},
+    )
