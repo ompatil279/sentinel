@@ -22,7 +22,7 @@ Step 03 verified at 7403e4b7014e061382579fb578e5272651033fbe.
 
 ## Step 04 in progress
 
-Migration verified at a1c0d04a7c51d16bb6c781dd90fb87fcb9b41a6e. Password API tested for enrollment, rejection, expiry, CSRF, session rotation, revocation and scoped permissions. Browser identity screens and OIDC remain.
+Migration verified at a1c0d04a7c51d16bb6c781dd90fb87fcb9b41a6e. Password API tested for enrollment, rejection, expiry, CSRF, session rotation, revocation and scoped permissions. Password API verified at 79ccf9e574ea8d63139dd7763fe2b72675378d1f. Chromium exercised sign-in, invitations, switch to Viewer, token removal, sign-out, Analyst acceptance and reload at both widths. See login and owner screenshots. Provider login remains.
 
 Identity migration and runner tested on native PostgreSQL 19, including replay, team scope and missing membership.
 

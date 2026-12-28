@@ -39,7 +39,10 @@ export default function Tour() {
   return (
     <div className="tour">
       <Navigation>
-        <a href="#tour">Product tour</a>
+        <a className="hidden sm:block" href="#tour">
+          Product tour
+        </a>
+        <Link href="/account">Sign in</Link>
         <Link className="hidden sm:block" href="/health">
           System health
         </Link>

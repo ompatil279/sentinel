@@ -1,0 +1,46 @@
+main.account {
+  max-width: 470px;
+  font-size: 14px;
+}
+.account .card {
+  padding: clamp(20px, 5vw, 36px);
+  background:
+    radial-gradient(ellipse at top right, #007ba51f, transparent 58%),
+    var(--card);
+}
+.account h1 {
+  margin: 16px 0 4px;
+  font-size: 30px;
+  overflow-wrap: anywhere;
+}
+.account h2 {
+  font-size: 19px;
+  margin-top: 28px;
+}
+.account svg {
+  color: var(--cyan);
+}
+.account label {
+  display: block;
+  margin-top: 20px;
+  color: var(--foreground);
+}
+.account :is(input, select) {
+  width: 100%;
+  display: block;
+  background: var(--background);
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-top: 6px;
+}
+.account button {
+  width: 100%;
+  margin-top: 14px;
+}
+.account .solid {
+  margin-top: 26px;
+}
+.account .solid:focus-visible {
+  outline-color: #070b14;
+}

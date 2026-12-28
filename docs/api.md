@@ -25,3 +25,5 @@ Use the dashboard origin (DASHBOARD_ORIGIN defaults to http://127.0.0.1:3000). G
 | logout | none | Revokes the current session |
 
 All roles can read summaries. Analysts can investigate, Auditors can review audits, Admins can do both and invite. Owners also have management rights. Restricted operations must request their permission via gateway.auth.session inside the transaction. Keep local until production controls and provider testing are complete.
+
+The Next.js server forwards /api/auth/* to the configured gateway. Browser session changes refresh account views in other open tabs. Use the same origin for challenges and POST requests.

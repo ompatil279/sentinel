@@ -5,3 +5,4 @@
 - Step 03 adds an interactive incident tour with an evidence summary and three-event replay. The status page moves to /health.
 - Step 04 adds transactional migrations for identity, membership, invitations, sessions and audit history.
 - Step 04 supports password login, expiring local invitations, session rotation, role checks and audited organization changes.
+- Step 04 adds account screens for sign-in, organization switching, invitation creation and acceptance, and logout.
