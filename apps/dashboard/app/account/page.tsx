@@ -128,6 +128,9 @@ export default function AccountPage() {
             <>
               <Building2 />
               <h1>{active.name}</h1>
+              <Link className="underline block mb-3" href="/dashboard">
+                Command Centre
+              </Link>
               <div>Current role · {active.role}</div>
               <label>
                 Organization

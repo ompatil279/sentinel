@@ -52,3 +52,5 @@ Open http://127.0.0.1:3000/account using the exact configured origin. Sign in as
 Leave OIDC_ISSUER unset for offline mode. For an authorized test provider configure OIDC_ISSUER (HTTPS), OIDC_CLIENT_ID, OIDC_CLIENT_SECRET, OIDC_STATE_SECRET (a separate random secret of at least 32 characters), and OIDC_MFA_ACR (the exact assurance value mapped to MFA by the provider). Register the dashboard origin followed by /api/auth/oidc/callback. Keep secrets out of Git and disable query-string access logging on callback routes.
 
 An operator can run `PYTHONPATH=services/api-gateway uv run python -m gateway.provision` to bind a new synthetic Viewer to a specific issuer, provider subject and organization UUID. Password users are separate. The local tests mock provider responses. Verify the actual provider policy and callback in an authorized environment before rollout.
+
+After migration and sign-in, choose Command Centre. Use Ctrl+K or Command+K for the palette. Use the sliders button to hide or move widgets. Save layout writes only your active membership preferences.

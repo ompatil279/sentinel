@@ -26,13 +26,19 @@ Migration verified at a1c0d04a7c51d16bb6c781dd90fb87fcb9b41a6e. Password API tes
 
 Identity migration and runner tested on native PostgreSQL 19, including replay, team scope and missing membership.
 
+Step 04 verified at add259c7db7e01b9f65c5cd7892327aa260503aa.
+
+## Step 05 receipt
+
+13 Python and 12 Chromium tests passed. Build, lint and type checks passed. Verified all window totals, signed-out redirect, palette selection, persistence on reload and independent organization and user settings. [Desktop](screenshots/dashboard-1440.png) · [Mobile](screenshots/dashboard-390.png) · [PR draft](pr-05.md). Fixtures remain synthetic. Next reconcile origin and apply Step 06.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup
 - [x] 02 · Design system and branding
 - [x] 03 · Premium landing page
 - [x] 04 · Authentication and organization management
-- [ ] 05 · Dashboard foundation
+- [x] 05 · Dashboard foundation
 - [ ] 06 · Database architecture
 - [ ] 07 · Synthetic enterprise data generator
 - [ ] 08 · Real-time event ingestion

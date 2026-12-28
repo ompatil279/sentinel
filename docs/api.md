@@ -29,3 +29,9 @@ All roles can read summaries. Analysts can investigate, Auditors can review audi
 The Next.js server forwards /api/auth/* to the configured gateway. Browser session changes refresh account views in other open tabs. Use the same origin for challenges and POST requests.
 
 GET /api/auth/provider reports whether SSO is enabled. When enabled, GET /api/auth/oidc initiates authorization and GET /api/auth/oidc/callback completes the exchange. Authlib handles the authorization state and ID token. Only the configured issuer, a provisioned subject and the required provider assurance claim can establish a session. Email alone cannot link accounts.
+
+## Command Centre
+
+GET /api/dashboard/summary?window=24h accepts 1h, 24h and 7d. Each response contains 30 equal time buckets from the same synthetic week and an event total equal to their sum. Posture, incident count, risk and SLA are illustrative values by window. Endpoint and source cards represent the end of the sample.
+
+POST /api/dashboard/layout accepts organization (the current UUID) and widgets (a nonempty ordered subset of the seven widget names). Send the same CSRF and Origin headers as identity requests. A stale organization returns 409. The session determines both preference keys.

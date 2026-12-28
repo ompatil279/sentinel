@@ -106,3 +106,48 @@ def test_password_redacted(owner: tuple[TestClient, dict[str, str]]) -> None:
         result = c.post("/api/auth/login", json={**data, "password": password})
         assert result.status_code in (401, 422)
         assert password not in result.text
+
+
+def test_dashboard(owner: tuple[TestClient, dict[str, str]]) -> None:
+    c, data = owner
+    url = "/api/dashboard/summary"
+    assert client().get(url).status_code == 401
+    last = 0
+    for window in ("1h", "24h", "7d"):
+        out = c.get(url, params={"window": window}).json()
+        assert out["synthetic"] and len(out["trend"]) == 30
+        assert sum(out["trend"]) == out["events"] > last
+        last = out["events"]
+    layout = "/api/dashboard/layout"
+    assert (
+        c.post(
+            layout, json={"organization": str(uuid4()), "widgets": ["SLA"]}
+        ).status_code
+        == 409
+    )
+    assert (
+        c.post(
+            layout,
+            json={"organization": out["organization"], "widgets": ["SLA", "SLA"]},
+        ).status_code
+        == 422
+    )
+    assert (
+        c.post(
+            layout, json={"organization": out["organization"], "widgets": ["SLA"]}
+        ).status_code
+        == 200
+    )
+    assert c.get(url).json()["widgets"] == ["SLA"]
+    invite = f"{uuid4()}@example.org"
+    token = c.post("/api/auth/invite", json={"email": invite, "role": "Viewer"}).json()[
+        "token"
+    ]
+    other = client()
+    assert (
+        other.post(
+            "/api/auth/accept", json={**data, "email": invite, "token": token}
+        ).status_code
+        == 200
+    )
+    assert len(other.get(url).json()["widgets"]) == 7

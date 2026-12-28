@@ -7,3 +7,4 @@
 - Step 04 supports password login, expiring local invitations, session rotation, role checks and audited organization changes.
 - Step 04 adds account screens for sign-in, organization switching, invitation creation and acceptance, and logout.
 - Step 04 adds optional OpenID Connect and requires the configured provider MFA assurance claim for SSO accounts.
+- Step 05 adds a protected Command Centre, synthetic summaries, keyboard commands and membership-scoped layouts.

@@ -11,6 +11,7 @@ from pydantic import BaseModel
 
 from .auth import router
 from .oidc import configure
+from .summary import router as dashboard
 
 load_dotenv()
 app = FastAPI(title="Sentinel AI", version="0.1.0")
@@ -66,3 +67,4 @@ async def invalid_input(request: Request, exc: RequestValidationError) -> JSONRe
 
 
 configure(app)
+app.include_router(dashboard)

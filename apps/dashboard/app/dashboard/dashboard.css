@@ -1,0 +1,145 @@
+.centre .wrap {
+  width: min(1160px, 92%);
+}
+.centre .label,
+.widget svg {
+  color: var(--cyan);
+}
+.centre .label {
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.toolbar,
+.option,
+.source {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.toolbar {
+  margin: 12px 0 28px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.centre button,
+.widget h2 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.centre button[aria-pressed="true"] {
+  background: #053e54;
+  color: #73eaff;
+  border-color: #0c9ab7;
+}
+.widgets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  grid-auto-flow: dense;
+}
+.widget {
+  padding: 24px;
+  margin: 0;
+  font-size: 13px;
+  border-radius: 14px;
+  min-width: 0;
+}
+.widget h2 {
+  font-size: 16px;
+  margin: 0 0 15px;
+}
+.widget b {
+  display: block;
+  color: var(--foreground);
+  font-size: 36px;
+  letter-spacing: -0.04em;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.widget small {
+  display: inline;
+  color: var(--muted);
+  font-size: 15px;
+  letter-spacing: normal;
+  font-weight: 400;
+}
+.Throughput {
+  grid-column: span 3;
+  grid-row: span 2;
+}
+.Throughput .trend {
+  height: 190px;
+  margin-top: 30px;
+}
+.source {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.Risk svg,
+.Incidents svg {
+  color: #ff9978;
+}
+.centre dialog {
+  margin: auto;
+  border-radius: 16px;
+  width: min(94vw, 410px);
+  padding: 26px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--foreground);
+}
+.centre dialog::backdrop {
+  background: #030b19c9;
+}
+.centre dialog h2 {
+  font-size: 21px;
+}
+.centre dialog input[type="search"],
+.centre dialog[aria-label="Commands"] > * {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin-bottom: 8px;
+  text-align: left;
+  border-radius: 6px;
+}
+.centre input {
+  accent-color: var(--cyan);
+}
+.centre button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.centre .solid:focus-visible {
+  outline-color: #061527;
+}
+.option {
+  border-top: 1px solid var(--line);
+  min-height: 48px;
+}
+@media (max-width: 940px) {
+  .widgets {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .Throughput,
+  .Sources {
+    grid-column: span 2;
+  }
+  .widget {
+    padding: 16px;
+  }
+  .widget b {
+    font-size: 26px;
+  }
+  .centre h1 {
+    font-size: 28px;
+  }
+  .centre .bar {
+    gap: 10px;
+  }
+  .centre .bar button {
+    padding: 9px;
+  }
+}
