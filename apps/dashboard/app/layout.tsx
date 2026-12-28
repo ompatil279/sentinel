@@ -1,7 +1,7 @@
 import "@fontsource-variable/inter";
 import "./globals.css";
 import "@sentinel/ui/tokens.css";
-export const metadata = { title: "System health · Sentinel AI" };
+export const metadata = { title: "Sentinel AI · Detect. Investigate. Defend." };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>

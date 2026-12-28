@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 for (const width of [1440, 390]) {
   test("live checks and keyboard at " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
-    await page.goto("/");
+    await page.goto("/health");
     await expect(page.getByText("All systems operational")).toBeVisible();
     await expect(page.locator(".badge")).toHaveText(["Healthy", "Healthy"]);
     await page.evaluate(() => document.fonts.ready.then(() => true));
@@ -40,7 +40,7 @@ test("pending, invalid response and automatic recovery", async ({ page }) => {
     },
     { times: 1 },
   );
-  await page.goto("/");
+  await page.goto("/health");
   await expect(page.getByText("Checking services…")).toBeVisible();
   release();
   await expect(page.getByText("Status unavailable")).toBeVisible();
@@ -53,7 +53,7 @@ test("gateway offline leaves readiness unknown", async ({ page }) => {
       json: { api: false, database: null, ms: 10, checked: Date.now() },
     }),
   );
-  await page.goto("/");
+  await page.goto("/health");
   await expect(page.getByText("Gateway unreachable")).toBeVisible();
   await expect(page.locator(".badge")).toHaveText(["Unavailable", "Unknown"]);
 });
@@ -66,7 +66,7 @@ test("isolated postgres stop and recovery", async ({ page, request }) => {
       "-l",
       process.env.PGDATA + "/test.log",
     ]);
-  await page.goto("/");
+  await page.goto("/health");
   await expect(page.getByText("All systems operational")).toBeVisible();
   ctl("stop");
   try {

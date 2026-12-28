@@ -12,11 +12,17 @@ Step 01 verified on main at cf9b9443dae0092cd1f41220b9e6e9331520c618.
 
 Four API and seven Chromium tests passed. Axe reported no violations in the selected WCAG rules on /preview at both widths in both themes. Escape restored focus and reload retained light mode. Build, lint and type checks passed. See docs/screenshots/ui-*.png. This is not a full accessibility audit. Verify sentinel/build against origin before Step 03 and preserve access to the probe dashboard.
 
+Step 02 verified on sentinel/build at ac7d4db42b7a85a23fc7e645cd31fb76581cae58.
+
+## Step 03 receipt
+
+Production build, lint, types, four Python tests and nine browser tests passed. Tested links, sample dialog focus return, three panels and replay reset. Local Chromium navigation loadEventEnd on one unthrottled run measured 94 ms at 390px and 111 ms at 1440px. No production performance claim. Screenshots in docs/screenshots/tour-*.png and incident-*.png. Next verify origin and start Step 04.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup
 - [x] 02 · Design system and branding
-- [ ] 03 · Premium landing page
+- [x] 03 · Premium landing page
 - [ ] 04 · Authentication and organization management
 - [ ] 05 · Dashboard foundation
 - [ ] 06 · Database architecture

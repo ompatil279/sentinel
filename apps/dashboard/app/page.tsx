@@ -1,193 +1,163 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   Activity,
-  ShieldCheck,
-  RefreshCw,
-  Database,
-  Server,
-  Clock3,
-  CheckCircle2,
-  CircleAlert,
-  Radio,
-  ChevronDown,
+  BrainCircuit,
+  FlaskConical,
+  ArrowRight,
+  RotateCcw,
 } from "lucide-react";
-import { Snapshot } from "@sentinel/shared-types";
-import { Stack } from "./stack";
-export default function Page() {
-  const [data, set] = useState<Snapshot | null>(null);
-  const [error, fail] = useState(false);
-  const [busy, loading] = useState(true);
-  const pending = useRef(false);
-  const check = useCallback(async () => {
-    if (pending.current) return;
-    pending.current = true;
-    loading(true);
-    try {
-      const response = await fetch("/api/status", {
-        cache: "no-store",
-        signal: AbortSignal.timeout(6000),
-      });
-      if (!response.ok) throw Error();
-      set(Snapshot.parse(await response.json()));
-      fail(false);
-    } catch {
-      set(null);
-      fail(true);
-    } finally {
-      loading(false);
-      pending.current = false;
-    }
-  }, []);
-  useEffect(() => {
-    const first = setTimeout(check, 0);
-    const timer = setInterval(check, 30000);
-    return () => {
-      clearTimeout(first);
-      clearInterval(timer);
-    };
-  }, [check]);
-  const ok = data?.api && data.database;
-  const title = error
-    ? "Status unavailable"
-    : !data
-      ? "Checking services…"
-      : !data.api
-        ? "Gateway unreachable"
-        : data.database === null
-          ? "Readiness unknown"
-          : ok
-            ? "All systems operational"
-            : "Database unavailable";
-  const Icon = ok ? CheckCircle2 : busy ? Activity : CircleAlert;
-  const services = [
-    {
-      icon: Server,
-      name: "API gateway",
-      detail: "FastAPI",
-      path: "/health",
-      state: data?.api,
-      description:
-        "Checks whether the gateway responds with a valid liveness result.",
-    },
-    {
-      icon: Database,
-      name: "PostgreSQL",
-      detail: "Primary database",
-      path: "/ready",
-      state: data?.database,
-      description:
-        "The gateway opens a database connection and runs SELECT 1. A failed check returns HTTP 503.",
-    },
-  ];
+import { Navigation, DetailDialog, Badge, Button } from "@sentinel/ui";
+import { Radar } from "./radar";
+import "./tour.css";
+const panels = [
+  {
+    title: "Command Centre",
+    icon: Activity,
+    description: "Compare the sign-in with a normal workday.",
+  },
+  {
+    title: "SAGE",
+    icon: BrainCircuit,
+    description: "Review an evidence-based explanation.",
+  },
+  {
+    title: "Simulation Lab",
+    icon: FlaskConical,
+    description: "Replay the sequence one event at a time.",
+  },
+];
+const events = [
+  ["09:04", "Workday sign-in", "EVT-022"],
+  ["18:12", "Session closed", "EVT-023"],
+  ["23:47", "After-hours sign-in", "EVT-024"],
+];
+export default function Tour() {
+  const [current, select] = useState(0);
+  const [count, show] = useState(1);
   return (
-    <>
-      <header>
-        <div className="wrap flex items-center justify-between">
-          <div className="brand flex items-center gap-2">
-            <ShieldCheck size={32} color="var(--cyan)" />
-            Sentinel <span>AI</span>
-          </div>
-          <div className="flex items-center gap-2 text-sm">
-            <Radio size={17} /> Auto-refresh · 30s
-          </div>
-        </div>
-      </header>
-      <main className="wrap">
-        <div className="flex items-center justify-between">
-          <h1>System health</h1>
-          <button
-            onClick={check}
-            aria-disabled={busy}
-            className="flex items-center gap-2"
-          >
-            <RefreshCw
-              size={16}
-              className={busy ? "motion-safe:animate-spin" : ""}
-            />
-            {busy ? "Checking" : "Refresh"}
-          </button>
-        </div>
-        <section className="hero" aria-live="polite">
-          <Stack />
-          <div className="relative">
-            <div
-              className={
-                "label flex items-center gap-2 " + (ok ? "good" : "warn")
-              }
-            >
-              <Icon size={18} /> Platform status
-            </div>
-            <h2>{title}</h2>
-            <div className="flex items-center gap-2 text-sm">
-              <Clock3 size={16} />
-              {data
-                ? "Last checked " +
-                  new Date(data.checked).toISOString().slice(11, 19) +
-                  " UTC"
-                : error
-                  ? "Refresh to try again"
-                  : "Waiting for first result"}
-            </div>
-          </div>
-        </section>
-        <section className="panel">
-          <div className="row flex items-center justify-between">
-            <h3>Service checks</h3>
-            <span className="text-sm">
-              {data
-                ? services.filter((s) => s.state).length + " of 2 healthy"
-                : "No results"}
-            </span>
-          </div>
-          {services.map(
-            ({ icon: Symbol, name, detail, path, state, description }) => (
-              <details key={name}>
-                <summary className="row">
-                  <span className="tile">
-                    <Symbol size={21} />
-                  </span>
-                  <span>
-                    <strong>{name}</strong>
-                    <small>{detail}</small>
-                  </span>
-                  <code>GET {path}</code>
-                  <span
-                    className={
-                      "badge " +
-                      (state ? "good" : state === false ? "warn" : "")
-                    }
-                  >
-                    <i />
-                    {state
-                      ? "Healthy"
-                      : state === false
-                        ? "Unavailable"
-                        : busy
-                          ? "Checking"
-                          : "Unknown"}
-                  </span>
-                  <ChevronDown className="arrow" size={17} />
-                </summary>
-                <p>
-                  GET {path} · {description}
-                </p>
-              </details>
-            ),
-          )}
-        </section>
-        <footer className="flex items-center justify-between">
-          <span className="flex items-center gap-2">
-            <Activity size={16} />
-            Probe duration {data ? data.ms + " ms" : "—"}
-          </span>
-          <span>Sentinel AI · v0.1.0</span>
-        </footer>
-        <Link className="inline-block mt-5 text-sm underline" href="/preview">
-          Component preview
+    <div className="tour">
+      <Navigation>
+        <a href="#tour">Product tour</a>
+        <Link className="hidden sm:block" href="/health">
+          System health
         </Link>
+      </Navigation>
+      <main className="wrap">
+        <div className="intro">
+          <div className="copy">
+            <div className="label">Security operations</div>
+            <h1>
+              Detect.
+              <br />
+              Investigate.
+              <br />
+              <em>Defend.</em>
+            </h1>
+            <p>
+              Follow a late-night sign-in from the first alert to the evidence
+              behind it. Explore Sentinel AI with synthetic data from NovaTech
+              Industries.
+            </p>
+            <div className="flex gap-5 items-center">
+              <DetailDialog
+                title="After-hours sign-in"
+                description="Synthetic incident · EVT-024 · Pune"
+                trigger="Open sample event"
+              >
+                <Badge level="High" />
+                <dl>
+                  {[
+                    ["Time", "23:47 IST"],
+                    ["Identity", "Employee-024"],
+                    ["Device", "LAPTOP-104"],
+                    ["Expected hours", "09:00–18:30 IST"],
+                  ].map(([key, value]) => (
+                    <div
+                      key={key}
+                      className="flex justify-between mt-4 text-sm"
+                    >
+                      <dt>{key}</dt>
+                      <dd>
+                        <strong>{value}</strong>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </DetailDialog>
+              <a href="#tour" className="flex gap-2 items-center">
+                Explore <ArrowRight size={16} />
+              </a>
+            </div>
+          </div>
+          <Radar />
+        </div>
+        <div id="tour">
+          <div className="label">Interactive preview · Synthetic</div>
+          <div className="choices">
+            {panels.map(({ title, icon: Icon, description }, i) => (
+              <button
+                key={title}
+                aria-pressed={current === i}
+                onClick={() => {
+                  select(i);
+                  show(1);
+                }}
+              >
+                <Icon size={22} />
+                <strong>{title}</strong>
+                <span>{description}</span>
+              </button>
+            ))}
+          </div>
+          <section className="example" aria-live="polite">
+            <h2>{panels[current].title}</h2>
+            <div>Employee-024 · LAPTOP-104 · Pune</div>
+            {current === 1 ? (
+              <p>
+                Sample explanation · EVT-023 records a session ending at 18:12
+                IST. EVT-024 shows a new sign-in at 23:47, more than five hours
+                after the usual workday ends. Check the shift schedule before
+                escalating. Timing alone cannot establish misuse.
+              </p>
+            ) : (
+              <>
+                {events
+                  .slice(0, current === 0 ? 3 : count)
+                  .map(([time, title, id]) => (
+                    <div className="event" key={id}>
+                      <code>{time} IST</code>
+                      <strong>{title}</strong>
+                      <span>{id}</span>
+                    </div>
+                  ))}
+                {current === 2 && (
+                  <Button
+                    className="mt-5"
+                    onClick={() => show(count === 3 ? 1 : count + 1)}
+                  >
+                    {count === 3 ? (
+                      <>
+                        <RotateCcw size={15} />
+                        Restart replay
+                      </>
+                    ) : (
+                      <>
+                        Next event <ArrowRight size={15} />
+                      </>
+                    )}
+                  </Button>
+                )}
+              </>
+            )}
+          </section>
+        </div>
+        <footer className="flex gap-5">
+          <Link href="/health">System health</Link>
+          <Link href="/preview">Component preview</Link>
+        </footer>
       </main>
-    </>
+    </div>
   );
 }

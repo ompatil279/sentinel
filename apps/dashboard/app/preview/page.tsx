@@ -22,7 +22,7 @@ export default function Preview() {
   return (
     <>
       <Navigation>
-        <Link href="/">System health</Link>
+        <Link href="/health">System health</Link>
       </Navigation>
       <main className="wrap">
         <div className="label mb-3" style={{ color: "var(--cyan)" }}>

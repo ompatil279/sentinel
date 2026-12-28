@@ -37,3 +37,5 @@ For a manual outage exercise run both app servers, stop the disposable database 
 [Implementation tracker](docs/progress.md) · [API](docs/api.md) · [Architecture](docs/architecture.md) · [Changes](CHANGELOG.md)
 
 Open [/preview](http://127.0.0.1:3000/preview) to compare themes and inspect hourly values. The theme persists in local browser storage where available.
+
+The home page presents a synthetic product tour. Use Open sample event to inspect EVT-024. Select Simulation Lab to step through the timeline. The service dashboard is at [/health](http://127.0.0.1:3000/health).
