@@ -11,6 +11,7 @@ From the repository root with Node 24, Python 3.12, uv and Docker Compose v2, on
 cp .env.example .env
 docker compose --env-file .env -f infrastructure/docker/compose.yaml up -d --wait
 uv sync --locked
+uv run python services/api-gateway/gateway/db.py
 npm ci
 npm run build
 uv run uvicorn gateway.main:app --app-dir services/api-gateway

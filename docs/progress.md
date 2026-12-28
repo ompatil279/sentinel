@@ -18,6 +18,12 @@ Step 02 verified on sentinel/build at ac7d4db42b7a85a23fc7e645cd31fb76581cae58.
 
 Production build, lint, types, four Python tests and nine browser tests passed. Tested links, sample dialog focus return, three panels and replay reset. Local Chromium navigation loadEventEnd on one unthrottled run measured 94 ms at 390px and 111 ms at 1440px. No production performance claim. Screenshots in docs/screenshots/tour-*.png and incident-*.png. Next verify origin and start Step 04.
 
+Step 03 verified at 7403e4b7014e061382579fb578e5272651033fbe.
+
+## Step 04 in progress
+
+Identity migration and runner tested on native PostgreSQL 19, including replay, team scope and missing membership. Remaining work includes session and invitation flows, permissions, provider login, UI and acceptance checks.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup
