@@ -67,3 +67,15 @@ PYTHONPATH=services/api-gateway uv run python -m gateway.sim --profile full --se
 ```
 
 The fixture starts at midnight in Pune on January 1, 2026. Employee-024 uses LAPTOP-104 at 09:04, 18:12 and 23:47 IST on the last day. Background traffic is intentionally simple and includes weekends. Use these records for functional testing, not model quality claims.
+
+### Local ingestion
+
+Apply migrations, create an isolated demo owner and sign in. Obtain the active UUID from /api/auth/me. From the repository root run:
+
+```sh
+export PYTHONPATH=services/api-gateway
+uv run python -m gateway.register "$DEMO_ORG_UUID" --profile small
+uv run python -m gateway.ingest
+```
+
+Use the same profile as the fixture. Keep the worker running while submitting events.jsonl in batches via the [intake API](docs/api.md). The account Playwright test exercises a complete 80-record batch, worker restart and WebSocket read. The dashboard reports received events for a selected window, including late arrivals. Never import synthetic fixtures into a real organization.

@@ -8,6 +8,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, EmailStr, Field, SecretStr
+from starlette.requests import HTTPConnection
 
 from .db import Connection, connect
 
@@ -74,7 +75,7 @@ def audit(db: Connection, org: UUID, user: UUID, action: str) -> None:
 
 
 def session(
-    db: Connection, request: Request, permission: str = "summary:read"
+    db: Connection, request: HTTPConnection, permission: str = "summary:read"
 ) -> dict[str, Any]:
     row = db.execute(
         """SELECT s.org_id,s.user_id,m.role,s.digest FROM sessions s

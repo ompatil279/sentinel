@@ -23,6 +23,7 @@ export const Summary = z.object({
   name: z.string(),
   window: z.enum(["1h", "24h", "7d"]),
   synthetic: z.literal(true),
+  stored: z.boolean(),
   widgets: z.array(z.enum(widgets)),
   posture: z.number(),
   incidents: z.number(),

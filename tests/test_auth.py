@@ -151,3 +151,49 @@ def test_dashboard(owner: tuple[TestClient, dict[str, str]]) -> None:
         == 200
     )
     assert len(other.get(url).json()["widgets"]) == 7
+
+
+def test_ingest_and_outbox(owner: tuple[TestClient, dict[str, str]]) -> None:
+    from unittest.mock import patch
+    from uuid import UUID
+
+    from gateway.events import tenant
+    from gateway.ingest import drain
+    from gateway.register import register
+    from gateway.sim import history, inventory
+
+    c, _ = owner
+    org = UUID(c.get("/api/auth/me").json()["active"])
+    register(org, "small")
+    stream = history("small", 42, inventory("small"))
+    a, b = [next(stream)[0].model_dump(mode="json") for _ in range(2)]
+    a["payload"]["token"] = "sensitive"
+    body = {
+        "organization": str(org),
+        "records": [b, a, a, {}, dict(a, org_id=str(uuid4()))],
+    }
+    reply = c.post("/api/dashboard/ingest", json=body)
+    assert reply.json() == {
+        "accepted": [b["event_id"], a["event_id"]],
+        "duplicate": [a["event_id"]],
+        "rejected": [3, 4],
+    }
+    with patch("gateway.ingest.project", side_effect=OSError):
+        assert drain(org) == 2
+    assert drain(org) == 0
+    with connect() as db, tenant(db, org):
+        db.execute("UPDATE event_outbox SET next_attempt=now()")
+        assert len(db.execute("SELECT * FROM rejections").fetchall()) == 2
+    assert drain(org) == 2
+    assert drain(org) == 0
+    with c.websocket_connect(
+        "wss://localhost/api/dashboard/stream",
+        headers={"origin": ORIGIN, "cookie": f"{COOKIE}={c.cookies[COOKIE]}"},
+    ) as ws:
+        result = ws.receive_json()
+        assert {item["event_id"] for item in result["events"]} == set(
+            reply.json()["accepted"]
+        )
+        assert "sensitive" not in str(result)
+    summary = c.get("/api/dashboard/summary").json()
+    assert summary["stored"] and sum(summary["trend"]) == summary["events"] == 2

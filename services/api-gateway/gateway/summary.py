@@ -37,6 +37,7 @@ class Summary(Layout):
     endpoints: int
     monitored: int
     risk: int
+    stored: bool
     events: int
     trend: list[int]
     sources: dict[str, str]
@@ -66,6 +67,29 @@ def summary(request: Request, window: Window = "24h") -> Summary:
             "24h": (82, 12, 36, 96),
             "7d": (79, 54, 44, 92),
         }[window]
+        db.execute("SET LOCAL ROLE sentinel_telemetry")
+        db.execute("SELECT set_config('sentinel.org_id',%s,true)", (str(s["org_id"]),))
+        stored = bool(db.execute("SELECT 1 FROM events LIMIT 1").fetchone())
+        sources = {
+            "Identity": "Healthy",
+            "Cloud audit": "Delayed",
+            "Endpoint": "Healthy",
+        }
+        if stored:
+            trend = [0] * 30
+            buckets = db.execute(
+                """SELECT width_bucket(extract(epoch from (now()-received_at)),0,%s,30) AS bucket,count(*) AS total
+               FROM events WHERE received_at>now()-(%s * interval '1 minute') AND received_at<=now() GROUP BY bucket""",
+                (duration * 60, duration),
+            )
+            for bucket in buckets:
+                trend[30 - bucket["bucket"]] = bucket["total"]
+            sources = {
+                r["name"]: r["status"]
+                for r in db.execute(
+                    """SELECT name, CASE WHEN last_seen IS NULL THEN 'Unknown' WHEN now()-last_seen>interval '5 minutes' THEN 'Delayed' ELSE 'Healthy' END AS status FROM sources ORDER BY name"""
+                )
+            }
         return Summary(
             organization=s["org_id"],
             name=row["name"],
@@ -77,13 +101,10 @@ def summary(request: Request, window: Window = "24h") -> Summary:
             sla=sla,
             endpoints=1238,
             monitored=1250,
-            events=sum(sample),
+            events=sum(trend),
             trend=trend,
-            sources={
-                "Identity": "Healthy",
-                "Cloud audit": "Delayed",
-                "Endpoint": "Healthy",
-            },
+            sources=sources,
+            stored=stored,
         )
 
 

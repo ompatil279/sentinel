@@ -44,6 +44,12 @@ Step 06 verified at 362de3e472bb113da8dd3d22caccf5d4c25c65e6.
 
 18 Python and 12 browser tests passed with lint and type checks. Full profile seed 42 generated 1,000,000 records twice. Batch sizes 1,000 and 512 produced identical event and label files. Event checksum ea9c6f9b1e495b16211d22cb60a44da6d7b58b11c0b2ac1db7f5156541a4e802. No UI changes. The next step is ingestion, including mapping fixture identifiers into an authorized tenant.
 
+Step 07 verified at bd3a6cf8c168b9e4abc302f84bf01a16daf154e1.
+
+## Step 08 in progress
+
+Local PostgreSQL path passed 19 Python and 12 Chromium tests. Verified duplicates, late arrival, invalid data, payload filtering, forced retry, worker restart, scoped WebSocket and 80-event dashboard reconciliation. Build, lint and types passed. [Mobile](screenshots/stored-390.png) · [Desktop](screenshots/stored-1440.png). Optional Kafka projection remains.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup

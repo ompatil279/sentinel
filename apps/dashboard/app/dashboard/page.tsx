@@ -207,7 +207,12 @@ export default function Centre() {
           )
         ) : (
           <>
-            <div className="label">{data.name} · Synthetic data</div>
+            <div className="label">
+              {data.name} ·{" "}
+              {data.stored
+                ? "Stored events and sources · Other metrics synthetic"
+                : "Synthetic data"}
+            </div>
             <div className="toolbar">
               <h1>Command Centre</h1>
               <div className="flex gap-2">

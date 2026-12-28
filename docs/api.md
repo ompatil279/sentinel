@@ -43,3 +43,11 @@ The internal gateway.events.Event model requires org_id, event_id, source_id, ti
 ### Fixture files
 
 gateway.sim writes an inventory, events.jsonl with v1 envelopes, a separate labels.csv keyed by event_id and manifest.json with seed, profile, count and the events file SHA-256. Never send label records to the ingestion or feature pipeline. Synthetic identifiers, timestamps and labels are local to this demo. Generation is offline. No database rows are inserted.
+
+## Event intake
+
+Owner POST /api/dashboard/ingest takes organization and records (1–500 v1 envelopes). Supply the session, challenge header and Origin as for invitations. A mismatched active organization returns 409. Records must belong to that tenant or use the reserved NovaTech generator UUID with synthetic provenance. Only register demo references in a disposable organization. The server sets received_at and permits only known categories, office names, bounded transfer counts and UUID application/server references in the payload. The result separates accepted and duplicate event IDs from rejected zero-based indices. Rejections store no original payload.
+
+The worker publishes ordered cursor IDs per organization to the durable feed. Retryable projection failures back off for 1, 2, 4 and 8 seconds before the fifth and last attempt. Inspect undelivered event_outbox rows with attempts=5 for intervention. GET /api/dashboard/summary uses stored receipt-time buckets and source freshness when stored=true. Other summary cards still use fixtures.
+
+Connect to /api/dashboard/stream?cursor=0 using a same-origin WebSocket with the signed-in cookie. Messages contain organization and up to 100 redacted events. Reconnect with the last processed cursor_id, never an event timestamp. Access is rechecked each poll.

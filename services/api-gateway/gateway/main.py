@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from .auth import router
+from .ingest import router as ingestion
 from .oidc import configure
 from .summary import router as dashboard
 
@@ -68,3 +69,4 @@ async def invalid_input(request: Request, exc: RequestValidationError) -> JSONRe
 
 configure(app)
 app.include_router(dashboard)
+app.include_router(ingestion)

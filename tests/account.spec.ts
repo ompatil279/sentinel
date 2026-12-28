@@ -65,6 +65,61 @@ with connect() as db:
     await expect(page.locator(".widget")).toHaveCount(6);
     await page.reload();
     await expect(page.locator(".widget")).toHaveCount(6);
+    const org = (await (await page.request.get("/api/auth/me")).json()).active;
+    const runFixture = (code: string) =>
+      execFileSync(
+        "uv",
+        [
+          "run",
+          "python",
+          "-c",
+          `
+from uuid import UUID
+from gateway.register import register
+from gateway.ingest import drain
+from gateway.sim import history, inventory
+import sys,json,itertools
+org=UUID(sys.argv[1])
+${code}`,
+          org,
+        ],
+        { env: { ...process.env, PYTHONPATH: "services/api-gateway" } },
+      ).toString();
+    const records = JSON.parse(
+      runFixture(
+        'register(org,"small")\nprint(json.dumps([e.model_dump(mode="json") for e,_ in itertools.islice(history("small",42,inventory("small")),80)]))',
+      ),
+    );
+    const csrf = (await (await page.request.get("/api/auth/challenge")).json())
+      .csrf;
+    const ingest = await page.request.post("/api/dashboard/ingest", {
+      data: { organization: org, records },
+      headers: { "X-CSRF-Token": csrf, Origin: "http://127.0.0.1:3000" },
+    });
+    expect((await ingest.json()).accepted).toHaveLength(80);
+    expect(runFixture("print(drain(org))").trim()).toBe("80");
+    expect(runFixture("print(drain(org))").trim()).toBe("0");
+    await page.reload();
+    await expect(page.locator(".Throughput b")).toContainText("80 events");
+    await page.screenshot({
+      path: "test-results/stored-" + width + ".png",
+      fullPage: true,
+    });
+    const count = await page.evaluate(
+      () =>
+        new Promise<number>((resolve, reject) => {
+          const ws = new WebSocket("ws://127.0.0.1:3000/api/dashboard/stream");
+          setTimeout(() => {
+            ws.close();
+            reject(new Error("Stream timeout"));
+          }, 4000);
+          ws.onmessage = (event) => {
+            resolve(JSON.parse(event.data).events.length);
+            ws.close();
+          };
+        }),
+    );
+    expect(count).toBe(80);
     await page.getByText("Account", { exact: true }).click();
     const invited = randomUUID() + "@example.org";
     await page.getByLabel("Email").fill(invited);
