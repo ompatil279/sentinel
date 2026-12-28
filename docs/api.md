@@ -53,3 +53,5 @@ The worker publishes ordered cursor IDs per organization to the durable feed. Re
 Connect to /api/dashboard/stream?cursor=0 using a same-origin WebSocket with the signed-in cookie. Messages contain organization and up to 100 redacted events. Reconnect with the last processed cursor_id, never an event timestamp. Access is rechecked each poll.
 
 The optional load profile publishes a reduced synthetic envelope to sentinel-synthetic-v1. The Go projection accepts only organization, run and event UUIDs, numeric severity, supported category and synthetic provenance. It does not copy payloads. This profile has no public API.
+
+GET /api/auth/me includes the user UUID for per-membership browser preferences. Stream rows include the linked asset and identity external IDs. Detail fields are restricted to the event schema and allowed payload fields. The feed uses the last accepted cursor when it reconnects, with exponential retry capped at eight seconds.

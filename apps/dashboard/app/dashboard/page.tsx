@@ -194,6 +194,7 @@ export default function Centre() {
         >
           <Command size={16} /> K
         </button>
+        <Link href="/events">Live events</Link>
         <Link href="/account">Account</Link>
       </Navigation>
       <main className="wrap">

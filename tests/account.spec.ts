@@ -120,6 +120,37 @@ ${code}`,
         }),
     );
     expect(count).toBe(80);
+    await page.getByText("Live events", { exact: true }).click();
+    await expect(page.locator(".stats strong").first()).toHaveText("80");
+    await expect(page.locator(".feedrow")).toHaveCount(14);
+    await page.screenshot({
+      path: "test-results/events-" + width + ".png",
+      fullPage: true,
+    });
+    await page.getByText("Pause", { exact: true }).click();
+    await expect(page.getByRole("status")).toHaveText("Paused");
+    const later = JSON.parse(
+      runFixture(
+        'print(json.dumps([e.model_dump(mode="json") for e,_ in itertools.islice(history("small",42,inventory("small")),78,90)]))',
+      ),
+    );
+    const replay = await page.request.post("/api/dashboard/ingest", {
+      data: { organization: org, records: later },
+      headers: { "X-CSRF-Token": csrf, Origin: "http://127.0.0.1:3000" },
+    });
+    expect((await replay.json()).duplicate).toHaveLength(2);
+    expect(runFixture("print(drain(org))").trim()).toBe("10");
+    await expect(page.locator(".stats strong").first()).toHaveText("80");
+    await page.getByText("Resume", { exact: true }).click();
+    await expect(page.locator(".stats strong").first()).toHaveText("90");
+    await page.getByLabel("Category").selectOption("transfer");
+    await page.locator(".feedrow").first().click();
+    await expect(page.getByRole("dialog")).toContainText("transfer");
+    await page.keyboard.press("Escape");
+    await page.reload();
+    await expect(page.getByLabel("Category")).toHaveValue("transfer");
+    await expect(page.locator(".feedrow").first()).toContainText("Delayed");
+
     await page.getByText("Account", { exact: true }).click();
     const invited = randomUUID() + "@example.org";
     await page.getByLabel("Email").fill(invited);
@@ -132,6 +163,10 @@ ${code}`,
     await expect(page.getByLabel(/Private invitation/)).toHaveCount(0);
     await page.getByText("Command Centre").click();
     await expect(page.locator(".widget")).toHaveCount(7);
+    await page.getByText("Live events", { exact: true }).click();
+    await expect(page.getByRole("status")).toHaveText("Connected");
+    await expect(page.getByLabel("Category")).toHaveValue("All");
+    await expect(page.getByText("Waiting for events")).toBeVisible();
     await page.getByText("Account", { exact: true }).click();
     await page.getByText("Sign out").click();
     await page.getByText("Use an invitation").click();

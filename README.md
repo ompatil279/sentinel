@@ -93,3 +93,5 @@ go run .
 ```
 
 Start after both services accept connections. Kafka is plaintext on loopback. The consumer commits offsets after a successful HTTP insert and exits on a persistent failure. Restart it after correcting the sink. Use `SELECT count() FROM synthetic_events FINAL` in ClickHouse for deduplicated counts. Replaying the same run should not change this count. Remove containers with `docker compose -f infrastructure/docker/load.yaml --profile load down` from the root.
+
+Open Live events from the Command Centre. Pause disconnects the stream, leaving the current browser buffer unchanged. Resume replays committed rows from the last cursor. The view retains at most 2,000 events, renders up to 14 rows at a time and marks receipt delays over 60 seconds. Asset and transfer totals reflect the filtered buffer only. Category selections persist per user and organization. Reload starts a new replay from cursor zero.

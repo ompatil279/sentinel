@@ -161,8 +161,8 @@ def read(
         db.execute("SET LOCAL ROLE sentinel_telemetry")
         db.execute("SELECT set_config('sentinel.org_id',%s,true)", (str(org),))
         rows = db.execute(
-            """SELECT f.cursor_id,e.event_id,e.occurred_at,e.received_at,e.category,e.severity,e.payload,e.asset_id,e.identity_id,e.source_id,e.provenance
-   FROM feed f JOIN events e USING(org_id,event_id) WHERE cursor_id>%s ORDER BY cursor_id LIMIT 100""",
+            """SELECT f.cursor_id,e.event_id,e.occurred_at,e.received_at,e.category,e.severity,e.payload,e.asset_id,e.identity_id,e.source_id,e.provenance,a.external_id AS asset,i.external_id AS identity
+   FROM feed f JOIN events e USING(org_id,event_id) LEFT JOIN assets a ON a.org_id=e.org_id AND a.id=e.asset_id LEFT JOIN identities i ON i.org_id=e.org_id AND i.id=e.identity_id WHERE cursor_id>%s ORDER BY cursor_id LIMIT 100""",
             (cursor,),
         ).fetchall()
         return org, rows

@@ -1,0 +1,144 @@
+.events {
+  font-size: 14px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+  gap: 14px;
+}
+.stats section {
+  padding: 20px;
+}
+.stats strong {
+  display: block;
+  font-size: 26px;
+  margin-top: 10px;
+}
+.stats svg {
+  float: right;
+  color: var(--cyan);
+  width: 20px;
+}
+.feedbar,
+.feedrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.feedbar {
+  padding: 16px;
+  gap: 16px;
+  font-size: 13px;
+}
+.feedbar select {
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  color: var(--foreground);
+}
+.feed {
+  height: min(55vh, 570px);
+  overflow: auto;
+  overflow-anchor: none;
+}
+.feedrow {
+  position: absolute;
+  width: 100%;
+  border: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  text-align: left;
+  padding: 0 24px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.feedrow small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.feedrow span {
+  width: 31%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.feedrow span:first-child {
+  text-transform: capitalize;
+}
+.events dialog {
+  margin-left: auto;
+  margin-right: 0;
+  width: min(100%, 450px);
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: 100vw;
+  background: var(--card);
+  padding: 24px;
+  color: var(--foreground);
+}
+.events dialog::backdrop {
+  background: #020712aa;
+}
+.events dialog h2 {
+  font-size: 24px;
+}
+.events dt {
+  color: var(--muted);
+  text-transform: capitalize;
+  margin-top: 16px;
+}
+.events dd {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .events h1 {
+    font-size: 24px;
+  }
+  .stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .stats section {
+    margin: 0;
+    padding: 12px;
+    font-size: 12px;
+  }
+  .stats section:last-child {
+    grid-column: span 2;
+  }
+  .stats strong {
+    font-size: 20px;
+  }
+  .stats svg {
+    width: 15px;
+  }
+  .feedrow {
+    font-size: 11px;
+    padding: 0 8px;
+  }
+  .feedrow small,
+  .feedbar {
+    font-size: 11px;
+  }
+  .feedbar {
+    padding: 10px;
+  }
+  .feedbar span {
+    text-align: right;
+  }
+  .feedrow span {
+    width: 32%;
+  }
+  .feedrow svg {
+    width: 10px;
+  }
+  .centre .bar {
+    gap: 7px;
+    font-size: 11px;
+  }
+  .centre .bar .brand {
+    font-size: 16px;
+  }
+}

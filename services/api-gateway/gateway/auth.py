@@ -141,6 +141,7 @@ def me(request: Request) -> dict[str, Any]:
             (s["user_id"],),
         ).fetchall()
         return {
+            "user": s["user_id"],
             "active": s["org_id"],
             "organizations": orgs,
             "permissions": sorted(PERMISSIONS[s["role"]]),
