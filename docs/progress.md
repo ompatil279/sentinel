@@ -38,6 +38,12 @@ Step 05 verified at 80ce08633bdd1d43188659cde0e1631970a60a7d.
 
 Migration 003 tested from an empty database and in an isolated Step 04 schema with an existing organization. Verified pooled connection reuse, missing context, tenant boundaries, duplicate IDs and held evidence. The runtime role is scoped to telemetry. See architecture notes on deployment permissions. No UI changes. Next verify the remote, then Step 07.
 
+Step 06 verified at 362de3e472bb113da8dd3d22caccf5d4c25c65e6.
+
+## Step 07 receipt
+
+18 Python and 12 browser tests passed with lint and type checks. Full profile seed 42 generated 1,000,000 records twice. Batch sizes 1,000 and 512 produced identical event and label files. Event checksum ea9c6f9b1e495b16211d22cb60a44da6d7b58b11c0b2ac1db7f5156541a4e802. No UI changes. The next step is ingestion, including mapping fixture identifiers into an authorized tenant.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup
@@ -46,7 +52,7 @@ Migration 003 tested from an empty database and in an isolated Step 04 schema wi
 - [x] 04 · Authentication and organization management
 - [x] 05 · Dashboard foundation
 - [x] 06 · Database architecture
-- [ ] 07 · Synthetic enterprise data generator
+- [x] 07 · Synthetic enterprise data generator
 - [ ] 08 · Real-time event ingestion
 - [ ] 09 · Live event monitoring
 - [ ] 10 · Interactive 3D globe

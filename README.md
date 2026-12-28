@@ -56,3 +56,14 @@ An operator can run `PYTHONPATH=services/api-gateway uv run python -m gateway.pr
 After migration and sign-in, choose Command Centre. Use Ctrl+K or Command+K for the palette. Use the sliders button to hide or move widgets. Save layout writes only your active membership preferences.
 
 Migration 003 needs a dedicated local cluster with permission to create the restricted sentinel_telemetry role. See docs/architecture.md for the trust boundary.
+
+### Synthetic history
+
+Run from the root. Choose a new output directory for each run. The small profile produces 1,200 events over seven days. Full produces 1,000,000 events over 90 days with 1,000 people, 1,250 laptops, 50 servers and 25 cloud apps. Reserve at least 600 MB per full run.
+
+```sh
+PYTHONPATH=services/api-gateway uv run python -m gateway.sim --profile small --seed 42 --output data/small42
+PYTHONPATH=services/api-gateway uv run python -m gateway.sim --profile full --seed 42 --batch 1000 --output data/full42
+```
+
+The fixture starts at midnight in Pune on January 1, 2026. Employee-024 uses LAPTOP-104 at 09:04, 18:12 and 23:47 IST on the last day. Background traffic is intentionally simple and includes weekends. Use these records for functional testing, not model quality claims.

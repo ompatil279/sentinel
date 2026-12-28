@@ -39,3 +39,7 @@ POST /api/dashboard/layout accepts organization (the current UUID) and widgets (
 ## Event envelope v1
 
 The internal gateway.events.Event model requires org_id, event_id, source_id, timezone-aware occurred_at and received_at, integer severity 0–5, category and provenance. Optional identity_id and asset_id identify related entities. Synthetic events require run_id. All identifiers are UUIDs. Payload is an object. Unknown envelope fields are rejected. This is OCSF-inspired and does not assert full standard conformance. Ingestion will control tenant, source and receipt time.
+
+### Fixture files
+
+gateway.sim writes an inventory, events.jsonl with v1 envelopes, a separate labels.csv keyed by event_id and manifest.json with seed, profile, count and the events file SHA-256. Never send label records to the ingestion or feature pipeline. Synthetic identifiers, timestamps and labels are local to this demo. Generation is offline. No database rows are inserted.

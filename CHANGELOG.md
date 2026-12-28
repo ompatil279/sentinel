@@ -9,3 +9,4 @@
 - Step 04 adds optional OpenID Connect and requires the configured provider MFA assurance claim for SSO accounts.
 - Step 05 adds a protected Command Centre, synthetic summaries, keyboard commands and membership-scoped layouts.
 - Step 06 adds the event envelope, tenant policies, composite references, evidence holds and retention settings.
+- Step 07 adds a deterministic NovaTech CLI with separate reference labels and a 90-day full profile.
