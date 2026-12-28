@@ -6,12 +6,16 @@ Local checks with Node 24, Python 3.12, PostgreSQL 19 and Chromium. Four API and
 
 [Desktop](screenshots/status-1440.png) · [Mobile](screenshots/status-390.png) · [Database outage](screenshots/outage.png)
 
-Resume by verifying the bootstrap commit on main and checking the Actions run. Then branch sentinel/build for Step 02. Keep the health page reachable when adding the product tour. Do not merge or deploy.
+Step 01 verified on main at cf9b9443dae0092cd1f41220b9e6e9331520c618.
+
+## Step 02 receipt
+
+Four API and seven Chromium tests passed. Axe reported no violations in the selected WCAG rules on /preview at both widths in both themes. Escape restored focus and reload retained light mode. Build, lint and type checks passed. See docs/screenshots/ui-*.png. This is not a full accessibility audit. Verify sentinel/build against origin before Step 03 and preserve access to the probe dashboard.
 
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup
-- [ ] 02 · Design system and branding
+- [x] 02 · Design system and branding
 - [ ] 03 · Premium landing page
 - [ ] 04 · Authentication and organization management
 - [ ] 05 · Dashboard foundation

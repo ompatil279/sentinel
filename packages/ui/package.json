@@ -1,0 +1,17 @@
+{
+  "name": "@sentinel/ui",
+  "private": true,
+  "main": "index.tsx",
+  "dependencies": {
+    "@radix-ui/react-dialog": "^1.1",
+    "class-variance-authority": "^0.7",
+    "clsx": "^2",
+    "lucide-react": "^0.577",
+    "react": "^19.2",
+    "react-dom": "^19.2",
+    "tailwind-merge": "^3"
+  },
+  "peerDependencies": {
+    "next": "^16"
+  }
+}

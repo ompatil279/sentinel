@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "../../../packages/ui";
 :root {
   --cyan: #00d4ff;
   --line: #223047;

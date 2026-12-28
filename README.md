@@ -35,3 +35,5 @@ npx playwright test
 For a manual outage exercise run both app servers, stop the disposable database with `docker compose --env-file .env -f infrastructure/docker/compose.yaml stop postgres`, refresh, then run the same command with `start postgres` and refresh again. Expect degraded status followed by recovery. The automated stop test is opt-in for a disposable native cluster only. It requires PGDATA and TEST_PG_CTL pointing to its pg_ctl binary. CI checks the Compose outage separately.
 
 [Implementation tracker](docs/progress.md) · [API](docs/api.md) · [Architecture](docs/architecture.md) · [Changes](CHANGELOG.md)
+
+Open [/preview](http://127.0.0.1:3000/preview) to compare themes and inspect hourly values. The theme persists in local browser storage where available.

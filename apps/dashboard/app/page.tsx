@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Activity,
@@ -183,6 +184,9 @@ export default function Page() {
           </span>
           <span>Sentinel AI · v0.1.0</span>
         </footer>
+        <Link className="inline-block mt-5 text-sm underline" href="/preview">
+          Component preview
+        </Link>
       </main>
     </>
   );
