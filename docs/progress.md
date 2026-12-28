@@ -20,9 +20,9 @@ Production build, lint, types, four Python tests and nine browser tests passed. 
 
 Step 03 verified at 7403e4b7014e061382579fb578e5272651033fbe.
 
-## Step 04 in progress
+## Step 04 receipt
 
-Migration verified at a1c0d04a7c51d16bb6c781dd90fb87fcb9b41a6e. Password API tested for enrollment, rejection, expiry, CSRF, session rotation, revocation and scoped permissions. Password API verified at 79ccf9e574ea8d63139dd7763fe2b72675378d1f. Chromium exercised sign-in, invitations, switch to Viewer, token removal, sign-out, Analyst acceptance and reload at both widths. See login and owner screenshots. Provider login remains.
+Migration verified at a1c0d04a7c51d16bb6c781dd90fb87fcb9b41a6e. Password API tested for enrollment, rejection, expiry, CSRF, session rotation, revocation and scoped permissions. Password API verified at 79ccf9e574ea8d63139dd7763fe2b72675378d1f. Chromium exercised sign-in, invitations, switch to Viewer, token removal, sign-out, Analyst acceptance and reload at both widths. See login and owner screenshots. Account screens verified at d6362a30368ad6bb4833152ce5547b93b00f3c6d. Optional OIDC uses a configured assurance level and provisioned accounts. Tests stub the provider exchange. Live provider, MFA policy and Docker CI remain unverified. Step 05 starts with the scoped summary API.
 
 Identity migration and runner tested on native PostgreSQL 19, including replay, team scope and missing membership.
 
@@ -31,7 +31,7 @@ Identity migration and runner tested on native PostgreSQL 19, including replay, 
 - [x] 01 · Project architecture and GitHub setup
 - [x] 02 · Design system and branding
 - [x] 03 · Premium landing page
-- [ ] 04 · Authentication and organization management
+- [x] 04 · Authentication and organization management
 - [ ] 05 · Dashboard foundation
 - [ ] 06 · Database architecture
 - [ ] 07 · Synthetic enterprise data generator
@@ -58,3 +58,5 @@ Identity migration and runner tested on native PostgreSQL 19, including replay, 
 - [ ] 28 · Automated testing
 - [ ] 29 · Deployment and monitoring
 - [ ] 30 · Documentation and demonstration
+
+Step 04 checks completed with 12 Python and 11 Chromium tests, lint, types and production build. Authlib and Starlette reported HTTPX deprecation warnings.

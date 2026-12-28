@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from .auth import router
+from .oidc import configure
 
 load_dotenv()
 app = FastAPI(title="Sentinel AI", version="0.1.0")
@@ -62,3 +63,6 @@ async def invalid_input(request: Request, exc: RequestValidationError) -> JSONRe
         status_code=422,
         headers={"Cache-Control": "no-store"},
     )
+
+
+configure(app)

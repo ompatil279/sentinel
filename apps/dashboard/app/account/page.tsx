@@ -40,10 +40,17 @@ export default function AccountPage() {
   const [account, set] = useState<Account | null>(null);
   const [busy, wait] = useState(true);
   const [joining, join] = useState(false);
+  const [provider, enable] = useState(false);
   const [error, warn] = useState("");
   const [token, display] = useState("");
   useEffect(() => {
     let live = true;
+    fetch("/api/auth/provider", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => {
+        if (live) enable(data.enabled === true);
+      })
+      .catch(() => {});
     read()
       .then((value) => {
         if (live) set(value);
@@ -183,6 +190,11 @@ export default function AccountPage() {
             <>
               <KeyRound />
               <h1>{joining ? "Join organization" : "Sign in"}</h1>
+              {provider && !joining && (
+                <a className="block underline my-4" href="/api/auth/oidc">
+                  Sign in with your organization
+                </a>
+              )}
               <div>
                 {joining
                   ? "Use the code from your organization owner."
