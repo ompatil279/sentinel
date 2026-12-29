@@ -103,3 +103,5 @@ Open Live events and choose Event globe. Use Pause to freeze incoming records fo
 ### Investigating logs
 
 Apply migration 005 using the migration runner before querying logs. The search API accepts event UUIDs, source names, device or employee identifiers and indexed event words. Time filters use UTC with an inclusive start and exclusive end. See [API conventions](docs/api.md).
+
+Choose Search logs from Live events or the Command Centre palette. Enter submits the search. Expand Filters to narrow the query, then save a private view or share it with your organization if authorized. CSV downloads include up to 1,000 rows from the last executed search.

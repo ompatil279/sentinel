@@ -182,6 +182,7 @@ export default function Centre() {
   const commands = periods.filter((p) =>
     ("Show " + p).toLowerCase().includes(query.toLowerCase()),
   );
+  const logs = "search logs".includes(query.toLowerCase());
   const account = "Account settings"
     .toLowerCase()
     .includes(query.toLowerCase());
@@ -326,8 +327,11 @@ export default function Centre() {
                   Show {p}
                 </button>
               ))}
+              {logs && <Link href="/search">Search logs</Link>}
               {account && <Link href="/account">Account settings</Link>}
-              {!account && !commands.length && <span>No commands found</span>}
+              {!account && !logs && !commands.length && (
+                <span>No commands found</span>
+              )}
               <button onClick={() => palette.current?.close()}>Close</button>
             </dialog>
           </>

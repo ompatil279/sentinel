@@ -15,3 +15,4 @@
 - Step 09 adds virtualized monitoring, pause and resume, scoped category filters, network totals and event details.
 - Step 10 adds a lazy 3D office globe, counts by country, transfer arcs, timeline playback and a fallback table.
 - Step 11 adds scoped search, private and shared views, cursor pagination and bounded CSV exports to the API.
+- Adds the Search logs screen to Live events and the Command Centre palette.

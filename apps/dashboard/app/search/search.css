@@ -1,0 +1,81 @@
+.logs .label {
+  color: var(--cyan);
+  margin-bottom: 10px;
+}
+.logs section {
+  padding: 24px;
+  font-size: 14px;
+}
+.logs input:not([type="checkbox"]),
+.logs select {
+  min-width: 0;
+  max-width: 100%;
+  background: var(--background);
+  border: 1px solid var(--line);
+  padding: 12px;
+  color: var(--foreground);
+  border-radius: 8px;
+}
+.logs :disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.logs summary {
+  display: list-item;
+  padding: 18px 0;
+  cursor: pointer;
+}
+.logs .fields,
+.logs .tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.logs .fields {
+  padding-bottom: 20px;
+  text-transform: capitalize;
+}
+.logs .fields input {
+  display: block;
+  margin-top: 4px;
+  width: 190px;
+}
+.logs .logline {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.1fr;
+  gap: 10px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.logs p {
+  padding: 20px 0 0;
+}
+.logs small {
+  display: block;
+}
+@media (max-width: 620px) {
+  .logs section {
+    padding: 14px;
+  }
+  .logs .logline {
+    grid-template-columns: 1fr 1fr;
+    font-size: 13px;
+  }
+  .logs .logline span:last-child {
+    grid-column: span 2;
+    display: flex;
+    justify-content: space-between;
+  }
+  .logs .tools {
+    gap: 8px;
+  }
+  .logs .tools input:not([type="checkbox"]) {
+    width: 115px;
+  }
+  .logs small {
+    font-size: 11px;
+  }
+}

@@ -173,6 +173,9 @@ export default function Live() {
       <main className="wrap events">
         <div className="flex flex-wrap gap-4 items-center justify-between">
           <h1>Live events</h1>
+          <Link className="underline" href="/search">
+            Search logs
+          </Link>
           <Button variant="outline" onClick={() => openMap(!map)}>
             {map ? "Back to feed" : "Event globe"}
           </Button>
