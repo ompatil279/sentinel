@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID
 
@@ -6,6 +7,7 @@ from pydantic import BaseModel, Field
 
 from .auth import protect, session
 from .db import connect
+from .risk import snapshot, stream
 
 router = APIRouter(prefix="/api/dashboard", dependencies=[Depends(protect)])
 Widget = Literal[
@@ -76,6 +78,8 @@ def summary(request: Request, window: Window = "24h") -> Summary:
             "Endpoint": "Healthy",
         }
         if stored:
+            measured = snapshot(db, stream(db), datetime.now(UTC))
+            posture, risk = measured["posture"], measured["risk"]
             trend = [0] * 30
             buckets = db.execute(
                 """SELECT width_bucket(extract(epoch from (now()-received_at)),0,%s,30) AS bucket,count(*) AS total

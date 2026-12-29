@@ -80,3 +80,11 @@ Authorized data uses provenance authorized and no run ID. Results contain findin
 - Heartbeat gaps use 600 seconds per device. Feed gaps use 900 seconds per source. A record exactly at the deadline counts as on time. Gaps require a previous observation, so never-seen sources are outside this detector.
 - Inventory records require an asset and payload product nodejs with an exact release from advisories.json. URLs are provenance only. The application makes no remote request.
 - Each rule suppresses repeats within 900 seconds per group and stream. Windows include start and exclude end. A 30-minute lookback seeds groups. Limits are one day, 50,000 events including lookback and 1,000 findings. Narrow oversized queries. Replay does not retract existing alerts if records arrive late.
+
+### Risk v1
+
+GET /api/dashboard/risk requires summary access. It returns current and prior posture, point deductions, source coverage and per-entity risk with contributing points. Data uses authorized events with no run ID if available, otherwise the most recently received synthetic run. Both rolling 24-hour windows use current inventory. These are retrospective calculations, so late evidence and inventory changes can revise the comparison.
+
+Higher risk is worse. Add 8 times peak severity (0–40), 5 per distinct event linked to an alert observed by window close (up to 25), and 3 times asset criticality (1–5, missing defaults to 3, identities contribute zero). Add 8 for an observation older than 15 minutes, 15 beyond an hour or 20 for no observation in the window. The Command Centre shows the highest entity risk.
+
+Higher posture is healthier. Start at 100 and subtract half the mean risk, 30% of peak risk and 20 times the fraction of registered sources silent for at least 15 minutes. Round each deduction to nearest integer with ties to even. No sources costs all 20 points. No inventory costs all 80 risk points and uses a conservative peak of 100. These are policy weights, not calibrated probabilities. The dashboard sample for an empty organization remains explicitly synthetic.

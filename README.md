@@ -109,3 +109,7 @@ Choose Search logs from Live events or the Command Centre palette. Enter submits
 ### Detection runs
 
 Apply migration 006. Sign in with investigation permission and use the [preview and run endpoints](docs/api.md) with the run UUID from your synthetic records. Preview first. Running a window writes alerts and evidence links. No response actions are triggered. The two local Node.js advisory fixtures cite publisher releases. Their review versions are examples for exact inventory matching, not a complete affected-version catalogue.
+
+### Risk assessment
+
+Apply migration 007. The [scoring policy](docs/api.md) uses two adjacent 24-hour windows, independent of the dashboard throughput period. Inventory, alert evidence and source coverage come from the active organization.

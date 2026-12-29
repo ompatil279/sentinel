@@ -356,3 +356,39 @@ def test_detection(owner: tuple[TestClient, dict[str, str]]) -> None:
     with connect() as db, tenant(db, org):
         assert len(db.execute("SELECT * FROM alert_events").fetchall()) == 9
         assert len(db.execute("SELECT * FROM alerts").fetchall()) == 5
+
+
+def test_risk_api(owner: tuple[TestClient, dict[str, str]]) -> None:
+    from uuid import UUID
+
+    from gateway.events import tenant
+
+    c, _ = owner
+    org = UUID(c.get("/api/auth/me").json()["active"])
+    url = "/api/dashboard/risk"
+    assert c.get(url).json()["posture"] == 0
+    with connect() as db, tenant(db, org):
+        db.execute(
+            "INSERT INTO sources(org_id,name) VALUES (%s,'active'),(%s,'stale')",
+            (org, org),
+        )
+        db.execute(
+            "INSERT INTO assets(org_id,external_id,criticality) VALUES (%s,'test',4)",
+            (org,),
+        )
+        db.execute("""INSERT INTO events(org_id,event_id,asset_id,source_id,occurred_at,severity,category,provenance)
+  SELECT s.org_id,gen_random_uuid(),a.id,s.id,now(),3,'request','authorized' FROM sources s JOIN assets a USING(org_id) WHERE s.name='active'""")
+        db.execute(
+            "INSERT INTO rules(org_id,version,definition) SELECT %s,1,'{}' FROM generate_series(1,2)",
+            (org,),
+        )
+        db.execute("""INSERT INTO alerts(org_id,rule_id,version,event_id,observed_at)
+   SELECT org_id,id,1,event_id,now() FROM rules JOIN events USING(org_id)""")
+        db.execute("INSERT INTO alert_events SELECT org_id,id,event_id FROM alerts")
+    data = c.get(url).json()
+    assert data["risk"] == 41
+    assert data["entities"][0]["factors"]["Alerts"] == 5
+    assert data["entities"][0]["previous"] == 32
+    assert data["coverage"] == {"total": 2, "stale": 1}
+    assert data["posture"] == 58
+    assert c.get("/api/dashboard/summary").json()["posture"] == 58

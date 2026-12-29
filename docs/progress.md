@@ -74,6 +74,12 @@ Step 11 UI verified at 0c479ed98cbaba0180873995a1db219532037b92.
 
 21 Python tests passed on PostgreSQL. Ruff, mypy and bytecode compilation passed. The integration scenario created five alerts linked to nine evidence records, with zero duplicate writes on replay. Tested preview isolation, missing data deadlines, admin approval, timestamp boundaries and unmatched inventory. API only. On-demand windows require a prior observation for silence detection. No automatic retraction for late data. Next Step 13.
 
+Step 12 verified at adec3627c1aeaef3759b6e1f9ad21fb18de8e426.
+
+## Step 13 receipt
+
+Scoring API tested on PostgreSQL with 23 Python tests, Ruff and mypy. Two alerts sharing one event cost five points. Example asset risk 41, organization posture 58, stale sources one of two. UI pending.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup

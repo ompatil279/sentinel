@@ -13,6 +13,7 @@ from .auth import router
 from .detection import router as detection
 from .ingest import router as ingestion
 from .oidc import configure
+from .risk import router as risk_router
 from .search import router as search_router
 from .summary import router as dashboard
 
@@ -73,4 +74,5 @@ configure(app)
 app.include_router(dashboard)
 app.include_router(ingestion)
 app.include_router(search_router)
+app.include_router(risk_router)
 app.include_router(detection)
