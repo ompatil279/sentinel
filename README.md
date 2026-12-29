@@ -105,3 +105,7 @@ Open Live events and choose Event globe. Use Pause to freeze incoming records fo
 Apply migration 005 using the migration runner before querying logs. The search API accepts event UUIDs, source names, device or employee identifiers and indexed event words. Time filters use UTC with an inclusive start and exclusive end. See [API conventions](docs/api.md).
 
 Choose Search logs from Live events or the Command Centre palette. Enter submits the search. Expand Filters to narrow the query, then save a private view or share it with your organization if authorized. CSV downloads include up to 1,000 rows from the last executed search.
+
+### Detection runs
+
+Apply migration 006. Sign in with investigation permission and use the [preview and run endpoints](docs/api.md) with the run UUID from your synthetic records. Preview first. Running a window writes alerts and evidence links. No response actions are triggered. The two local Node.js advisory fixtures cite publisher releases. Their review versions are examples for exact inventory matching, not a complete affected-version catalogue.

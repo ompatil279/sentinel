@@ -68,6 +68,12 @@ Step 10 verified at 34e8c3b79e8a33d89dbfac2f5a99bcaa8ab7d619.
 
 API checked on native PostgreSQL with 1,001 tied timestamps over 21 pages. Verified CSV truncation, formula escaping, Viewer restrictions and private view isolation. API verified at dd25b680e2d8e5a0f4b755a94f804a244b1c05b3. 20 Python tests and 14 Chromium tests passed with lint, type checks and production build. Tested keyboard search, paging, save and reload, downloads, empty and failed queries. [Desktop](screenshots/search-1440.png) · [Mobile](screenshots/search-390.png). Large-scale query latency remains unmeasured. Next Step 12.
 
+Step 11 UI verified at 0c479ed98cbaba0180873995a1db219532037b92.
+
+## Step 12 receipt
+
+21 Python tests passed on PostgreSQL. Ruff, mypy and bytecode compilation passed. The integration scenario created five alerts linked to nine evidence records, with zero duplicate writes on replay. Tested preview isolation, missing data deadlines, admin approval, timestamp boundaries and unmatched inventory. API only. On-demand windows require a prior observation for silence detection. No automatic retraction for late data. Next Step 13.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup
@@ -81,7 +87,7 @@ API checked on native PostgreSQL with 1,001 tied timestamps over 21 pages. Verif
 - [x] 09 · Live event monitoring
 - [x] 10 · Interactive 3D globe
 - [x] 11 · Log search and filtering
-- [ ] 12 · Defensive detection engine
+- [x] 12 · Defensive detection engine
 - [ ] 13 · Risk scoring system
 - [ ] 14 · Incident management
 - [ ] 15 · Machine learning integration

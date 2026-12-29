@@ -32,6 +32,13 @@ class Batch(BaseModel):
 
 def clean(payload: dict[str, Any]) -> dict[str, Any]:
     safe: dict[str, Any] = {}
+    if type(payload.get("approved")) is bool:
+        safe["approved"] = payload["approved"]
+    if payload.get("product") == "nodejs" and isinstance(payload.get("release"), str):
+        import re
+
+        if re.fullmatch(r"[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}", payload["release"]):
+            safe.update(product="nodejs", release=payload["release"])
     if payload.get("office") in OFFICES:
         safe["office"] = payload["office"]
     if payload.get("destination") in OFFICES:
@@ -54,6 +61,8 @@ def insert(db: Connection, org: UUID, raw: Any) -> tuple[str, UUID]:
         raise ValueError
     if event.category not in {
         "sign_in",
+        "admin_change",
+        "inventory",
         "sign_out",
         "heartbeat",
         "app_access",

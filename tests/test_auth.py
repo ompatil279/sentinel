@@ -256,3 +256,103 @@ def test_search_pages_and_permissions(owner: tuple[TestClient, dict[str, str]]) 
     assert other.post(prefix + "views", json=view).status_code == 403
     assert other.post(prefix + "export", json=filters).status_code == 403
     assert [v["name"] for v in other.get(prefix + "views").json()] == ["Shared"]
+
+
+def test_detection(owner: tuple[TestClient, dict[str, str]]) -> None:
+    from datetime import UTC, datetime, timedelta
+    from uuid import UUID
+
+    from gateway.events import tenant
+    from gateway.ingest import clean
+
+    c, _ = owner
+    org = UUID(c.get("/api/auth/me").json()["active"])
+    run, device, actor, source = uuid4(), uuid4(), uuid4(), uuid4()
+    start = datetime(2025, 1, 1, tzinfo=UTC)
+
+    def when(seconds: int) -> str:
+        return (start + timedelta(seconds=seconds)).isoformat()
+
+    records: list[dict[str, object]] = []
+
+    def event(t: int, category: str, **payload: object) -> None:
+        records.append(
+            {
+                "org_id": str(org),
+                "event_id": str(uuid4()),
+                "source_id": str(source),
+                "asset_id": str(device),
+                "identity_id": str(actor),
+                "occurred_at": when(t),
+                "received_at": when(t),
+                "category": category,
+                "severity": 2,
+                "provenance": "synthetic",
+                "run_id": str(run),
+                "payload": payload,
+            }
+        )
+
+    with connect() as db, tenant(db, org):
+        db.execute(
+            "INSERT INTO sources(org_id,id,name) VALUES (%s,%s,'lab')", (org, source)
+        )
+        db.execute(
+            "INSERT INTO assets(org_id,id,external_id) VALUES (%s,%s,'device')",
+            (org, device),
+        )
+        db.execute(
+            "INSERT INTO identities(org_id,id,external_id) VALUES (%s,%s,'employee')",
+            (org, actor),
+        )
+    for t in [0, 10, 30, 40, 300, 301]:
+        event(t, "sign_in")
+    event(0, "heartbeat")
+    event(600, "heartbeat")
+    event(12, "admin_change", approved=True)
+    event(20, "admin_change", approved=False)
+    event(35, "admin_change", approved=False)
+    event(60, "inventory", product="nodejs", release="20.11.1")
+    event(90, "inventory", product="nodejs", release="20.11.0")
+    assert clean({"release": "<bad>", "product": "nodejs", "approved": "no"}) == {}
+    response = c.post(
+        "/api/dashboard/ingest", json={"organization": str(org), "records": records}
+    )
+    assert len(response.json()["accepted"]) == len(records)
+    query = {
+        "start": when(0),
+        "end": when(1501),
+        "run_id": str(run),
+        "provenance": "synthetic",
+    }
+    path = "/api/dashboard/detection/"
+
+    def preview(**kwargs: str) -> list[dict[str, object]]:
+        res = c.post(path + "preview", json={**query, **kwargs})
+        assert res.status_code == 200 and not res.json()["created"]
+        return list(res.json()["findings"])
+
+    assert not preview(end=when(20))
+    assert not preview(run_id=str(uuid4()))
+    assert (
+        c.post(path + "preview", json={**query, "provenance": "authorized"}).status_code
+        == 422
+    )
+    assert len(preview(end=when(300))) == 2
+    assert len(preview(end=when(301))) == 3
+    assert len(preview(end=when(1200))) == 3
+    assert len(preview(end=when(1500))) == 4
+    hits = preview()
+    assert len(hits) == 5
+    assert hits[0]["evidence"] == [records[9]["event_id"]]
+    assert hits[1]["evidence"] == [records[-1]["event_id"]]
+    assert hits[2]["evidence"] == [r["event_id"] for r in records[:5]]
+    assert hits[3]["evidence"] == hits[4]["evidence"] == [records[7]["event_id"]]
+    with connect() as db, tenant(db, org):
+        assert not db.execute("SELECT * FROM alerts").fetchall()
+    result = c.post(path + "run", json=query)
+    assert len(result.json()["created"]) == 5
+    assert not c.post(path + "run", json=query).json()["created"]
+    with connect() as db, tenant(db, org):
+        assert len(db.execute("SELECT * FROM alert_events").fetchall()) == 9
+        assert len(db.execute("SELECT * FROM alerts").fetchall()) == 5

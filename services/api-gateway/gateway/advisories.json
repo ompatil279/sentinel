@@ -1,0 +1,16 @@
+[
+  {
+    "product": "nodejs",
+    "review_release": "20.11.0",
+    "publisher": "Node.js",
+    "published": "2024-02-14",
+    "source": "https://nodejs.org/en/blog/release/v20.11.1/"
+  },
+  {
+    "product": "nodejs",
+    "review_release": "18.19.0",
+    "publisher": "Node.js",
+    "published": "2024-02-14",
+    "source": "https://nodejs.org/en/blog/release/v18.19.1"
+  }
+]

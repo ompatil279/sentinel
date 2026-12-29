@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from .auth import router
+from .detection import router as detection
 from .ingest import router as ingestion
 from .oidc import configure
 from .search import router as search_router
@@ -72,3 +73,4 @@ configure(app)
 app.include_router(dashboard)
 app.include_router(ingestion)
 app.include_router(search_router)
+app.include_router(detection)

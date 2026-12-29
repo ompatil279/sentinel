@@ -65,3 +65,18 @@ These routes use the /api/dashboard prefix. POSTs require a session, origin and 
 - POST /search accepts filters (q, start, end, identity, asset, source, category, severity) and optional cursor. Send next unchanged with the same filters for the following page. Pages contain up to 50 records ordered by occurrence and UUID descending.
 - GET /views returns private and organization-shared views. POST /views takes name, filters and shared. Sharing requires investigation permission.
 - POST /export takes filters directly. Investigation permission is required. CSV excludes payloads and sets X-Truncated to true when more than 1,000 records match. Spreadsheet prefixes are escaped. Sharing and exports are audited.
+
+### Defensive detection
+
+POST /api/dashboard/detection/preview or /api/dashboard/detection/run with the session, origin and challenge header. Both require investigation permission. Example body for a synthetic run (substitute your actual dates and run ID).
+
+```json
+{"start":"2025-01-01T00:00:00Z","end":"2025-01-01T01:00:00Z","provenance":"synthetic","run_id":"00000000-0000-4000-8000-000000000001"}
+```
+
+Authorized data uses provenance authorized and no run ID. Results contain findings with rule definition, group UUID, observation time and evidence event UUIDs. Preview returns no created IDs. Run audits the invocation and returns newly created alert IDs. Search by event UUID to inspect each record. Existing alerts can suppress new writes. Changes to rule logic require a version bump.
+
+- Five sign-ins within 300 seconds inclusive for one identity trigger a review. Admin changes require category admin_change, an actor and an explicit boolean approved set to false.
+- Heartbeat gaps use 600 seconds per device. Feed gaps use 900 seconds per source. A record exactly at the deadline counts as on time. Gaps require a previous observation, so never-seen sources are outside this detector.
+- Inventory records require an asset and payload product nodejs with an exact release from advisories.json. URLs are provenance only. The application makes no remote request.
+- Each rule suppresses repeats within 900 seconds per group and stream. Windows include start and exclude end. A 30-minute lookback seeds groups. Limits are one day, 50,000 events including lookback and 1,000 findings. Narrow oversized queries. Replay does not retract existing alerts if records arrive late.
