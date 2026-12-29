@@ -18,3 +18,4 @@
 - Adds the Search logs screen to Live events and the Command Centre palette.
 - Step 12 adds versioned detection previews, audited runs, inventory review fixtures and event evidence links.
 - Step 13 computes retrospective entity risk, source coverage and organization posture with versioned factors.
+- Adds an interactive posture breakdown, daily comparison and filterable inventory risk list.

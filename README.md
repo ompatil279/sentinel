@@ -113,3 +113,5 @@ Apply migration 006. Sign in with investigation permission and use the [preview 
 ### Risk assessment
 
 Apply migration 007. The [scoring policy](docs/api.md) uses two adjacent 24-hour windows, independent of the dashboard throughput period. Inventory, alert evidence and source coverage come from the active organization.
+
+Choose Explore risk factors in the Command Centre. Filter by asset or identity, then expand an entity with Enter to inspect its score, change and last observation.

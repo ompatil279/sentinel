@@ -78,7 +78,7 @@ Step 12 verified at adec3627c1aeaef3759b6e1f9ad21fb18de8e426.
 
 ## Step 13 receipt
 
-Scoring API tested on PostgreSQL with 23 Python tests, Ruff and mypy. Two alerts sharing one event cost five points. Example asset risk 41, organization posture 58, stale sources one of two. UI pending.
+Scoring API tested on PostgreSQL with 23 Python tests, Ruff and mypy. Two alerts sharing one event cost five points. Example asset risk 41, organization posture 58, stale sources one of two. API verified at 20f9e824de509ae09d46fa2dcd091fc392eddd11. Production build, lint, types and all 14 browser tests passed. Verified loading, keyboard expansion, filtering, empty results, error and retry on [desktop](screenshots/risk-1440.png) and [mobile](screenshots/risk-390.png). Comparisons use current inventory for both days. Next Step 14.
 
 ## Guide sequence
 
@@ -94,7 +94,7 @@ Scoring API tested on PostgreSQL with 23 Python tests, Ruff and mypy. Two alerts
 - [x] 10 · Interactive 3D globe
 - [x] 11 · Log search and filtering
 - [x] 12 · Defensive detection engine
-- [ ] 13 · Risk scoring system
+- [x] 13 · Risk scoring system
 - [ ] 14 · Incident management
 - [ ] 15 · Machine learning integration
 - [ ] 16 · Behaviour analytics

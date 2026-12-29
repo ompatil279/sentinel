@@ -27,7 +27,7 @@ with connect() as db, tenant(db,org):
  db.execute("INSERT INTO identities(org_id,external_id) SELECT %s,'employee-'||n FROM generate_series(1,80)n",(org,))
  db.execute("INSERT INTO assets(org_id,external_id,owner_id) SELECT org_id,replace(external_id,'employee','device'),id FROM identities")
  db.execute("""INSERT INTO events(org_id,event_id,source_id,identity_id,asset_id,occurred_at,severity,category,provenance,run_id)
- SELECT s.org_id,gen_random_uuid(),s.id,a.owner_id,a.id,now()-n*interval '1 minute',n%5,CASE WHEN n<=13 THEN 'transfer' ELSE 'request' END,'synthetic',gen_random_uuid() FROM sources s CROSS JOIN generate_series(1,80)n JOIN assets a ON a.external_id='device-'||n""")
+ SELECT s.org_id,gen_random_uuid(),s.id,a.owner_id,a.id,now()-n*interval '1 minute',n%5,CASE WHEN n<=13 THEN 'transfer' ELSE 'request' END,'synthetic',s.org_id FROM sources s CROSS JOIN generate_series(1,80)n JOIN assets a ON a.external_id='device-'||n""")
 `,
       ],
       {
@@ -43,7 +43,46 @@ with connect() as db, tenant(db,org):
     });
     expect(response.ok()).toBeTruthy();
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
-    await page.goto("/search");
+    await page.goto("/dashboard");
+    await page.getByText("Explore risk factors", { exact: false }).click();
+    await expect(page.locator(".assessment details")).toHaveCount(10);
+    await page.getByText("Show more").click();
+    await expect(page.locator(".assessment details")).toHaveCount(20);
+    const first = page.locator(".assessment summary").first();
+    await first.focus();
+    await first.press("Enter");
+    await expect(page.getByText("Risk contribution").first()).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await page.screenshot({
+      path: "test-results/risk-" + width + ".png",
+      fullPage: true,
+    });
+    const filter = page.getByLabel("Filter entities");
+    await filter.fill("device-17");
+    await expect(page.locator(".assessment details")).toHaveCount(1);
+    await filter.fill("no-such-asset");
+    await expect(page.getByText("No matching entities")).toBeVisible();
+    let unblock!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      unblock = resolve;
+    });
+    await page.route(
+      "**/api/dashboard/risk",
+      async (route) => {
+        await gate;
+        await route.fulfill({ status: 503 });
+      },
+      { times: 1 },
+    );
+    await page.reload();
+    await expect(page.getByText("Calculating scores…")).toBeVisible();
+    unblock();
+    await page.getByText("Retry").click();
+    await expect(page.locator(".assessment details")).toHaveCount(10);
+    await page.getByText("Search logs").click();
     const rows = page.locator(".logline"),
       search = page.getByLabel("Global search");
     await expect(rows).toHaveCount(50);

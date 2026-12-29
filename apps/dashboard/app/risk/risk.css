@@ -1,0 +1,202 @@
+.assessment {
+  font-size: 14px;
+}
+.assessment .label,
+.assessment h2 svg {
+  color: var(--cyan);
+}
+.assessment h1 {
+  margin: 8px 0;
+}
+.assessment h2,
+.assessment .riskTools,
+.assessment .peak,
+.assessment .posture {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.assessment h2 {
+  font-size: 18px;
+}
+.assessment .pair,
+.assessment .explanation {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 18px;
+}
+.assessment section {
+  padding: 26px;
+  min-width: 0;
+}
+.assessment .pair section:first-child {
+  background:
+    linear-gradient(130deg, #00d4ff0c, transparent), var(--card, #101827);
+}
+.assessment .posture,
+.assessment .peak {
+  margin: 24px 0;
+  gap: 26px;
+}
+.assessment .peak {
+  min-height: 76px;
+}
+.assessment .peak strong,
+.assessment .ring strong {
+  font-size: 38px;
+  letter-spacing: -0.05em;
+}
+.assessment small {
+  font-size: 12px;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.assessment .ring,
+.assessment .ring strong {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  border-radius: 50%;
+  width: 116px;
+  height: 116px;
+}
+.assessment .ring strong {
+  width: 100px;
+  height: 100px;
+  background: var(--background);
+}
+.assessment .ring small {
+  margin-top: -6px;
+}
+.assessment .rail {
+  height: 6px;
+  background: var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.assessment .rail > div {
+  height: 100%;
+  background: #ffad5b;
+  border-radius: 6px;
+}
+.assessment .breakdown {
+  flex: 1;
+}
+.assessment .breakdown > div {
+  display: grid;
+  grid-template-columns: 95px 1fr 28px;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  padding: 5px 0;
+}
+.assessment .breakdown .rail > div {
+  background: var(--cyan);
+}
+.assessment .breakdown strong {
+  text-align: right;
+}
+.assessment section p,
+.assessment section + p {
+  margin-top: 18px;
+  font-size: 13px;
+}
+.assessment .improved {
+  color: #46dfb2;
+}
+.assessment .worse {
+  color: #ffb76d;
+}
+.assessment p svg {
+  display: inline;
+}
+.assessment .riskTools {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.assessment input {
+  padding: 11px 14px;
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  max-width: 100%;
+}
+.assessment summary {
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 20px 1fr 23% 42px 74px;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 4px;
+  border-top: 1px solid var(--line);
+  text-align: right;
+}
+.assessment summary strong {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.assessment summary small {
+  display: block;
+  margin-top: 4px;
+}
+.assessment details[open] summary svg {
+  transform: rotate(90deg);
+}
+.assessment .explanation {
+  padding: 18px;
+  background: var(--background);
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+.assessment button {
+  margin-top: 12px;
+}
+:root[data-theme="light"] .assessment .worse {
+  color: #92400e;
+}
+:root[data-theme="light"] .assessment .improved {
+  color: #066341;
+}
+@media (max-width: 950px) {
+  .assessment .pair,
+  .assessment .explanation {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+@media (max-width: 540px) {
+  .assessment section {
+    padding: 18px;
+  }
+  .assessment .posture {
+    gap: 12px;
+  }
+  .assessment .ring {
+    width: 88px;
+    height: 88px;
+  }
+  .assessment .ring strong {
+    width: 74px;
+    height: 74px;
+    font-size: 30px;
+  }
+  .assessment .breakdown > div {
+    grid-template-columns: 84px 1fr 24px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .assessment summary {
+    grid-template-columns: 16px 1fr 32px 60px;
+    gap: 6px;
+  }
+  .assessment summary .rail {
+    display: none;
+  }
+  .assessment .riskTools input {
+    width: 100%;
+  }
+  .assessment .peak {
+    margin: 12px 0;
+  }
+}

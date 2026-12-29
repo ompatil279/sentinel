@@ -55,7 +55,7 @@ function metric(data: Summary, key: Widget) {
             {data.posture}
             <small> / 100</small>
           </b>
-          Higher is healthier
+          Higher is healthier · 24h
         </>
       );
     case "Risk":
@@ -65,7 +65,7 @@ function metric(data: Summary, key: Widget) {
             {data.risk}
             <small> / 100</small>
           </b>
-          Higher is riskier
+          Higher is riskier · 24h
         </>
       );
     case "Endpoints":
@@ -212,7 +212,7 @@ export default function Centre() {
             <div className="label">
               {data.name} ·{" "}
               {data.stored
-                ? "Stored events and sources · Other metrics synthetic"
+                ? "Stored events, sources and scores · Other metrics synthetic"
                 : "Synthetic data"}
             </div>
             <div className="toolbar">
@@ -239,6 +239,9 @@ export default function Centre() {
                 </button>
               </div>
             </div>
+            <Link className="inline-block underline mb-5" href="/risk">
+              Explore risk factors →
+            </Link>
             <div className="widgets">
               {data.widgets.map((key) => {
                 const Icon = icons[key];
