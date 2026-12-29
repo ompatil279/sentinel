@@ -99,3 +99,7 @@ Open Live events from the Command Centre. Pause disconnects the stream, leaving 
 ### Event geography
 
 Open Live events and choose Event globe. Use Pause to freeze incoming records for playback. Drag to rotate and scroll to zoom. The slider replays the current category in receipt order. Office markers use rounded center coordinates, and the heatmap scales with event count. Country and office tables remain available without WebGL. Transfer arcs appear only for distinct known offices with a supplied destination. Map geometry uses world-atlas (Natural Earth), see docs/world-atlas-license.txt.
+
+### Investigating logs
+
+Apply migration 005 using the migration runner before querying logs. The search API accepts event UUIDs, source names, device or employee identifiers and indexed event words. Time filters use UTC with an inclusive start and exclusive end. See [API conventions](docs/api.md).

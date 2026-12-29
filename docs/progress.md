@@ -62,6 +62,12 @@ Step 09 verified at 932acb9d907187d74a381563a8af77a8b687e813.
 
 Rendered the lazy globe on desktop and mobile with software WebGL. Eight offices summed to 80 simulated events. Checked filters, manual playback, reduced motion mode, context loss, table fallback and canvas removal. Production build, lint, types, 19 Python, 12 Chromium and 2 Go tests passed. Hardware GPU performance remains unmeasured. [Desktop](screenshots/globe-1440.png) · [Mobile](screenshots/globe-390.png) · [PR draft](pr-10.md). Next Step 11.
 
+Step 10 verified at 34e8c3b79e8a33d89dbfac2f5a99bcaa8ab7d619.
+
+## Step 11 receipt
+
+API checked on native PostgreSQL with 1,001 tied timestamps over 21 pages. Verified CSV truncation, formula escaping, Viewer restrictions and private view isolation. Browser verification pending.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup

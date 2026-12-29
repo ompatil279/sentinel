@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from .auth import router
 from .ingest import router as ingestion
 from .oidc import configure
+from .search import router as search_router
 from .summary import router as dashboard
 
 load_dotenv()
@@ -70,3 +71,4 @@ async def invalid_input(request: Request, exc: RequestValidationError) -> JSONRe
 configure(app)
 app.include_router(dashboard)
 app.include_router(ingestion)
+app.include_router(search_router)

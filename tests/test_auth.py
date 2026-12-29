@@ -197,3 +197,62 @@ def test_ingest_and_outbox(owner: tuple[TestClient, dict[str, str]]) -> None:
         assert "sensitive" not in str(result)
     summary = c.get("/api/dashboard/summary").json()
     assert summary["stored"] and sum(summary["trend"]) == summary["events"] == 2
+
+
+def test_search_pages_and_permissions(owner: tuple[TestClient, dict[str, str]]) -> None:
+    import csv
+    from uuid import UUID
+
+    from gateway.events import tenant
+    from gateway.search import safe
+
+    c, data = owner
+    org = UUID(c.get("/api/auth/me").json()["active"])
+    source = uuid4()
+    with connect() as db, tenant(db, org):
+        db.execute(
+            "INSERT INTO sources(org_id,id,name) VALUES (%s,%s,'=example')",
+            (org, source),
+        )
+        db.execute(
+            """INSERT INTO events(org_id,event_id,source_id,occurred_at,severity,category,provenance) SELECT %s,gen_random_uuid(),%s,now(),1,'transfer','authorized' FROM generate_series(1,1001)""",
+            (org, source),
+        )
+    filters = {"q": "transfer", "severity": 1, "source": "=example"}
+    prefix = "/api/dashboard/"
+    cursor = None
+    ids: set[str] = set()
+    for _ in range(21):
+        body = c.post(
+            prefix + "search", json={"filters": filters, "cursor": cursor}
+        ).json()
+        ids.update(row["event_id"] for row in body["items"])
+        cursor = body["next"]
+    assert not cursor and len(ids) == 1001
+    result = c.post(prefix + "export", json=filters)
+    lines = list(csv.reader(result.text.splitlines()))
+    assert len(lines) == 1001 and lines[1][4] == "'=example"
+    assert result.headers["x-truncated"] == "true"
+    assert all(safe(v).startswith("'") for v in [" +2", "-1", "@X", "\tformula"])
+    view = {"name": "Shared", "filters": filters, "shared": True}
+    assert c.post(prefix + "views", json=view).status_code == 200
+    assert (
+        c.post(
+            prefix + "views", json={**view, "name": "Mine", "shared": False}
+        ).status_code
+        == 200
+    )
+    email = f"{uuid4()}@example.org"
+    token = c.post("/api/auth/invite", json={"email": email, "role": "Viewer"}).json()[
+        "token"
+    ]
+    other = client()
+    assert (
+        other.post(
+            "/api/auth/accept", json={**data, "email": email, "token": token}
+        ).status_code
+        == 200
+    )
+    assert other.post(prefix + "views", json=view).status_code == 403
+    assert other.post(prefix + "export", json=filters).status_code == 403
+    assert [v["name"] for v in other.get(prefix + "views").json()] == ["Shared"]

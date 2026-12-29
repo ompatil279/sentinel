@@ -57,3 +57,11 @@ The optional load profile publishes a reduced synthetic envelope to sentinel-syn
 GET /api/auth/me includes the user UUID for per-membership browser preferences. Stream rows include the linked asset and identity external IDs. Detail fields are restricted to the event schema and allowed payload fields. The feed uses the last accepted cursor when it reconnects, with exponential retry capped at eight seconds.
 
 Optional payload.destination identifies a supported destination office. Optional location_status can be verified or approximate for an authorized record. This is a source attestation, not independent verification. Synthetic provenance always takes priority. Unsupported locations fall into Unknown. The map does not transmit records to a geocoding service.
+
+### Search and exports
+
+These routes use the /api/dashboard prefix. POSTs require a session, origin and challenge header. The server selects the active organization and user.
+
+- POST /search accepts filters (q, start, end, identity, asset, source, category, severity) and optional cursor. Send next unchanged with the same filters for the following page. Pages contain up to 50 records ordered by occurrence and UUID descending.
+- GET /views returns private and organization-shared views. POST /views takes name, filters and shared. Sharing requires investigation permission.
+- POST /export takes filters directly. Investigation permission is required. CSV excludes payloads and sets X-Truncated to true when more than 1,000 records match. Spreadsheet prefixes are escaped. Sharing and exports are audited.
