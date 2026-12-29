@@ -88,3 +88,14 @@ GET /api/dashboard/risk requires summary access. It returns current and prior po
 Higher risk is worse. Add 8 times peak severity (0–40), 5 per distinct event linked to an alert observed by window close (up to 25), and 3 times asset criticality (1–5, missing defaults to 3, identities contribute zero). Add 8 for an observation older than 15 minutes, 15 beyond an hour or 20 for no observation in the window. The Command Centre shows the highest entity risk.
 
 Higher posture is healthier. Start at 100 and subtract half the mean risk, 30% of peak risk and 20 times the fraction of registered sources silent for at least 15 minutes. Round each deduction to nearest integer with ties to even. No sources costs all 20 points. No inventory costs all 80 risk points and uses a conservative peak of 100. These are policy weights, not calibrated probabilities. The dashboard sample for an empty organization remains explicitly synthetic.
+
+### Incident management
+
+Investigation permission is required throughout /api/dashboard/cases. Every POST requires the session, origin and challenge header. The dashboard counts cases opened during the selected window. SLA measures the percentage resolved by the deadline or still within the target. Zero cases has no applicable SLA.
+
+- GET the collection for cases, eligible assignees and the latest 100 unassigned alerts. POST /triage/{alert} to group pending alerts by data stream, primary identity (otherwise asset or source) and UTC occurrence date. Repeating triage returns the existing case. Reopen a closed case before adding related alerts.
+- GET /{id} returns the case, linked event timeline, action history and attachment metadata.
+- POST /{id} takes action assign with assignee UUID, comment with text, attach with text, resolve with root cause in text and correction, or reopen with a reason in text. Assign before resolving. Reopening resets the four-hour target and preserves prior resolutions in history. Timers flag overdue work locally.
+- POST /{id}/download/{file} verifies the retained SHA-256 digest and logs successful access. Uploads accept plain text up to 64 KiB. Text is trimmed and filtered for common credential markers and email addresses before hashing. Only submit approved, pre-redacted material. This stores a held derivative, not the original forensic file.
+
+The Pune rule flags sign-ins from 22:00 through 05:59 India time when the office is Pune and an identity is present. Its 15-minute suppression applies per identity and run.

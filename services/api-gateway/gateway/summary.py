@@ -64,10 +64,10 @@ def summary(request: Request, window: Window = "24h") -> Summary:
         sample = minutes[-duration:]
         size = duration // 30
         trend = [sum(sample[i : i + size]) for i in range(0, duration, size)]
-        posture, incidents, risk, sla = {
-            "1h": (87, 2, 24, 100),
-            "24h": (82, 12, 36, 96),
-            "7d": (79, 54, 44, 92),
+        posture, risk = {
+            "1h": (87, 24),
+            "24h": (82, 36),
+            "7d": (79, 44),
         }[window]
         db.execute("SET LOCAL ROLE sentinel_telemetry")
         db.execute("SELECT set_config('sentinel.org_id',%s,true)", (str(s["org_id"]),))
@@ -94,6 +94,12 @@ def summary(request: Request, window: Window = "24h") -> Summary:
                     """SELECT name, CASE WHEN last_seen IS NULL THEN 'Unknown' WHEN now()-last_seen>interval '5 minutes' THEN 'Delayed' ELSE 'Healthy' END AS status FROM sources ORDER BY name"""
                 )
             }
+        counts = db.execute(
+            """SELECT count(*) incidents,coalesce(round(100*avg((coalesce(resolved_at,now())<=due_at)::int)),0)::int sla FROM cases WHERE opened_at>now()-(%s * interval '1 minute')""",
+            (duration,),
+        ).fetchone()
+        assert counts
+        incidents, sla = counts["incidents"], counts["sla"]
         return Summary(
             organization=s["org_id"],
             name=row["name"],

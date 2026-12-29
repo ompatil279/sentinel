@@ -14,6 +14,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, model_validator
 from .auth import audit, protect, session
 from .db import Connection, connect
 from .search import scope
+from .sim import PUNE
 
 router = APIRouter(prefix="/api/dashboard", dependencies=[Depends(protect)])
 
@@ -26,7 +27,7 @@ class Rule(BaseModel):
     seconds: int
     count: int = 1
     cooldown: int = 900
-    kind: Literal["count", "gap", "change", "advisory"] = "count"
+    kind: Literal["count", "gap", "change", "advisory", "late"] = "count"
     version: int = 1
     advisory: dict[str, str] | None = None
 
@@ -38,6 +39,13 @@ class Rule(BaseModel):
 
 
 RULES = (
+    Rule(
+        name="pune-after-hours",
+        category="sign_in",
+        group="identity_id",
+        seconds=0,
+        kind="late",
+    ),
     Rule(
         name="sign-in-burst",
         category="sign_in",
@@ -140,6 +148,10 @@ def evaluate_rule(rows: list[Row], w: Window, rule: Rule) -> list[Finding]:
         if at > w.end:
             break
         payload = row["payload"]
+        if rule.kind == "late" and (
+            payload.get("office") != "Pune" or 6 <= at.astimezone(PUNE).hour < 22
+        ):
+            continue
         if rule.kind == "change" and payload.get("approved") is not False:
             continue
         if rule.kind == "advisory":

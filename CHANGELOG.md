@@ -19,3 +19,4 @@
 - Step 12 adds versioned detection previews, audited runs, inventory review fixtures and event evidence links.
 - Step 13 computes retrospective entity risk, source coverage and organization posture with versioned factors.
 - Adds an interactive posture breakdown, daily comparison and filterable inventory risk list.
+- Step 14 adds manual alert grouping, an investigation timeline, assignments, held evidence, access history, four-hour deadlines and lifecycle validation.

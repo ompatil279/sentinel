@@ -115,3 +115,7 @@ Apply migration 006. Sign in with investigation permission and use the [preview 
 Apply migration 007. The [scoring policy](docs/api.md) uses two adjacent 24-hour windows, independent of the dashboard throughput period. Inventory, alert evidence and source coverage come from the active organization.
 
 Choose Explore risk factors in the Command Centre. Filter by asset or identity, then expand an entity with Enter to inspect its score, change and last observation.
+
+### Case management
+
+Apply migration 008 and run detection for an ingested window. To reproduce Pune with the small generator use the final sign-in on 7 January 2026 at 23:47 India time, with its run UUID. Investigators can group pending alerts, assign ownership and record decisions using the [incident endpoints](docs/api.md). Use pre-redacted plain text only. Deadlines are local indicators and do not send notifications.

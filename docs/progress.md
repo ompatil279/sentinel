@@ -80,6 +80,12 @@ Step 12 verified at adec3627c1aeaef3759b6e1f9ad21fb18de8e426.
 
 Scoring API tested on PostgreSQL with 23 Python tests, Ruff and mypy. Two alerts sharing one event cost five points. Example asset risk 41, organization posture 58, stale sources one of two. API verified at 20f9e824de509ae09d46fa2dcd091fc392eddd11. Production build, lint, types and all 14 browser tests passed. Verified loading, keyboard expansion, filtering, empty results, error and retry on [desktop](screenshots/risk-1440.png) and [mobile](screenshots/risk-390.png). Comparisons use current inventory for both days. Next Step 14.
 
+Step 13 verified at f68725efa113663ab91e9d40864f55fbed7c5106.
+
+## Step 14 receipt
+
+24 Python tests passed with Ruff and mypy. Replaying the generated after-hours sign-in twice produced one alert and one case. Verified Employee-024, LAPTOP-104, assignment checks, comment, redacted download and digest, history, audit, invalid transitions, resolution, reopening, access revocation and overdue dashboard totals. UI and PR summary pending.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup

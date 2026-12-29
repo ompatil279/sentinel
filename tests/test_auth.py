@@ -392,3 +392,112 @@ def test_risk_api(owner: tuple[TestClient, dict[str, str]]) -> None:
     assert data["coverage"] == {"total": 2, "stale": 1}
     assert data["posture"] == 58
     assert c.get("/api/dashboard/summary").json()["posture"] == 58
+
+
+def test_case_replay(owner: tuple[TestClient, dict[str, str]]) -> None:
+    from datetime import timedelta
+    from hashlib import sha256
+    from uuid import UUID
+
+    from gateway.register import register
+    from gateway.sim import history, inventory
+
+    c, _ = owner
+    org = UUID(c.get("/api/auth/me").json()["active"])
+    register(org, "small")
+    event = next(
+        e
+        for e, label in history("small", 42, inventory("small"))
+        if label == "after_hours"
+    )
+    root = "/api/dashboard/"
+    cases = root + "cases"
+    ids = []
+    for _ in range(2):
+        result = c.post(
+            root + "ingest",
+            json={"organization": str(org), "records": [event.model_dump(mode="json")]},
+        )
+        assert not result.json()["rejected"]
+        detection = c.post(
+            root + "detection/run",
+            json={
+                "start": event.occurred_at.isoformat(),
+                "end": (event.occurred_at + timedelta(minutes=1)).isoformat(),
+                "provenance": "synthetic",
+                "run_id": str(event.run_id),
+            },
+        )
+        assert detection.status_code == 200
+        hits = detection.json()
+        assert hits["findings"][0]["rule"]["name"] == "pune-after-hours"
+        if hits["created"]:
+            ids.extend(hits["created"])
+        assert len(ids) == 1
+        cid = c.post(cases + "/triage/" + ids[0]).json()["id"]
+    queue = c.get(cases).json()
+    assert len(queue["cases"]) == 1 and not queue["pending"]
+    assert c.get(root + "summary").json()["incidents"] == 1
+    path = cases + "/" + cid
+    item = c.get(path).json()["timeline"][0]
+    assert item["identity"] == "Employee-024" and item["asset"] == "LAPTOP-104"
+    assert client().get(path).status_code == 401
+    resolve = {
+        "action": "resolve",
+        "text": "Late session",
+        "correction": "Reviewed with owner",
+    }
+    assert c.post(path, json=resolve).status_code == 409
+    assert (
+        c.post(path, json={"action": "assign", "assignee": str(uuid4())}).status_code
+        == 422
+    )
+    assert (
+        c.post(path, json={"action": "assign", "assignee": queue["me"]}).status_code
+        == 200
+    )
+    assert (
+        c.post(path, json={"action": "comment", "text": "Checked session"}).status_code
+        == 200
+    )
+    assert (
+        c.post(
+            path, json={"action": "attach", "text": "Reviewed\ntoken=hidden"}
+        ).status_code
+        == 200
+    )
+    evidence = c.get(path).json()["files"][0]
+    url = path + "/download/" + evidence["id"]
+    download = c.post(url)
+    assert download.content == b"Reviewed\n[redacted]"
+    assert sha256(download.content).hexdigest() == evidence["sha256"]
+    assert c.post(path, json=resolve).status_code == 200
+    assert c.post(path, json=resolve).status_code == 409
+    assert c.get(path).json()["case"]["root_cause"] == "Late session"
+    assert (
+        c.post(path, json={"action": "reopen", "text": "New records"}).status_code
+        == 200
+    )
+    detail = c.get(path).json()
+    assert detail["case"]["status"] == "investigating"
+    assert [r["action"] for r in detail["history"]] == [
+        "triage",
+        "assign",
+        "comment",
+        "attach",
+        "download",
+        "resolve",
+        "reopen",
+    ]
+    with connect() as db:
+        assert db.execute(
+            "SELECT 1 FROM audit_logs WHERE org_id=%s AND action='case.download'",
+            (org,),
+        ).fetchone()
+        db.execute(
+            "UPDATE cases SET due_at=now()-interval '1 hour' WHERE org_id=%s", (org,)
+        )
+        db.execute("UPDATE memberships SET role='Viewer' WHERE org_id=%s", (org,))
+    assert c.post(url).status_code == 403
+    assert c.get(path).status_code == 403
+    assert c.get(root + "summary").json()["sla"] == 0
