@@ -32,3 +32,4 @@
 - Step 19 adds inventory reconciliation and heartbeat monitoring with device risk, alert history and dashboard totals.
 - Adds device filters, approved JSON import, per-device heartbeat history and linked application lists.
 - Step 20 imports CloudTrail JSON with account mapping, redaction, regional policy checks and case traceability.
+- Adds responsive cloud activity, account freshness, resource history and investigation links.

@@ -116,6 +116,10 @@ Step 18 UI verified at 548bb8fb00152067190f06f8dc399ccf0a0d7025.
 
 29 Python tests passed with Ruff and mypy. A 12-minute silence followed by replay and recovery produced one heartbeat alert, one device, two heartbeat observations and two inventory revisions. Verified conflicts, late updates and dashboard totals. API verified at b7503b3f001902caaffc3500bfba273b31106fd7. All 20 browser tests, lint, types and build passed. Inspected [desktop](screenshots/endpoints-1440.png) and [phone](screenshots/endpoints-390.png). Detection runs on demand. Next Step 20.
 
+## Step 20 receipt
+
+Step 19 UI verified at 72d548006c4072b202385956073cec6d89749c6c. Cloud API passed 30 Python tests, Ruff and mypy. Covered duplicate and conflicting replays, late arrivals, invalid records, separate accounts, resource filtering, redaction and an alert through case triage. Offline only. API verified at 8e02befbfc5c655fdcdb9c8b2d578a2b07c4c6e4. Build, types, lint and 20 previous browser tests passed. Both new tests passed on rerun after targeting the keyboard button. Inspected [desktop](screenshots/cloud-1440.png) and [phone](screenshots/cloud-390.png). Filters are per page. Next Step 21.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup
@@ -137,11 +141,7 @@ Step 18 UI verified at 548bb8fb00152067190f06f8dc399ccf0a0d7025.
 - [x] 17 · AI security assistant
 - [x] 18 · Investigation graph
 - [x] 19 · Endpoint monitoring
-## Step 20 receipt
-
-Step 19 UI verified at 72d548006c4072b202385956073cec6d89749c6c. Cloud API passed 30 Python tests, Ruff and mypy. Covered duplicate and conflicting replays, late arrivals, invalid records, separate accounts, resource filtering, redaction and an alert through case triage. Offline only. UI pending.
-
-- [ ] 20 · Cloud security monitoring
+- [x] 20 · Cloud security monitoring
 - [ ] 21 · Simulation laboratory
 - [ ] 22 · Compliance dashboard
 - [ ] 23 · Automated reporting

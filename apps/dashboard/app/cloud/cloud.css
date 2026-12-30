@@ -1,0 +1,73 @@
+.cloud .feed {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  font-size: 13px;
+  margin: 16px 0;
+}
+.cloud .feed strong {
+  font-size: 16px;
+}
+.cloud .feed span:last-child {
+  color: var(--muted);
+}
+.cloudForm summary,
+.cloud a {
+  color: var(--cyan);
+  cursor: pointer;
+}
+.cloudForm summary {
+  padding: 12px 0;
+}
+.cloudForm form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+  gap: 18px;
+  align-items: end;
+}
+.cloudForm p {
+  grid-column: 1/-1;
+}
+.cloudForm input {
+  width: 100%;
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 8px;
+}
+.cloud .fleetGrid code {
+  font-size: 12px;
+}
+.cloud .fleetGrid button + button {
+  margin-top: 10px;
+}
+.cloud .fleetCounts button {
+  flex-wrap: wrap;
+}
+.cloud .fleetRow span {
+  min-width: 0;
+}
+.cloud .fleetRow span:last-child {
+  flex-shrink: 0;
+  font-size: 13px;
+}
+.cloud .warn {
+  color: var(--amber, #eba947);
+}
+@media (max-width: 520px) {
+  .cloud .fleetRow {
+    padding: 9px;
+  }
+  .cloud .feed {
+    gap: 8px;
+  }
+  .cloud .fleetRow small {
+    font-size: 11px;
+  }
+}

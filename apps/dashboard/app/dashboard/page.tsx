@@ -249,6 +249,7 @@ export default function Centre() {
               <Link href="/evaluation">Model evaluation →</Link>
               <Link href="/behavior">Behaviour profiles →</Link>
               <Link href="/endpoints">Endpoint inventory →</Link>
+              <Link href="/cloud">Cloud audit →</Link>
               <Sage />
             </nav>
             <div className="widgets">
