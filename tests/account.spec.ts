@@ -53,7 +53,7 @@ with connect() as db:
     expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
     await page.keyboard.press("Control+k");
     await page.getByText("Show 7d").click();
-    await expect(page.locator(".Incidents b")).toHaveText("54");
+    await expect(page.locator(".Incidents b")).toHaveText("0");
     const summary = await (
       await page.request.get("/api/dashboard/summary?window=7d")
     ).json();

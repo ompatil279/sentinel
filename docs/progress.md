@@ -84,7 +84,7 @@ Step 13 verified at f68725efa113663ab91e9d40864f55fbed7c5106.
 
 ## Step 14 receipt
 
-24 Python tests passed with Ruff and mypy. Replaying the generated after-hours sign-in twice produced one alert and one case. Verified Employee-024, LAPTOP-104, assignment checks, comment, redacted download and digest, history, audit, invalid transitions, resolution, reopening, access revocation and overdue dashboard totals. UI and PR summary pending.
+24 Python tests passed with Ruff and mypy. Replaying the generated after-hours sign-in twice produced one alert and one case. Verified Employee-024, LAPTOP-104, assignment checks, comment, redacted download and digest, history, audit, invalid transitions, resolution, reopening, access revocation and overdue dashboard totals. API verified at c35139d2db44f7b244251345ecc9ab9400fa1dcd. All 16 browser tests, build, lint and type checks passed. Checked keyboard comment submission, file access, reopening, and zero and one case dashboard totals. [Desktop](screenshots/cases-1440.png) · [Mobile](screenshots/cases-390.png) · [PR draft](pr-14.md). Text attachments only. Next Step 15.
 
 ## Guide sequence
 
@@ -101,7 +101,7 @@ Step 13 verified at f68725efa113663ab91e9d40864f55fbed7c5106.
 - [x] 11 · Log search and filtering
 - [x] 12 · Defensive detection engine
 - [x] 13 · Risk scoring system
-- [ ] 14 · Incident management
+- [x] 14 · Incident management
 - [ ] 15 · Machine learning integration
 - [ ] 16 · Behaviour analytics
 - [ ] 17 · AI security assistant

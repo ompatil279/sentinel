@@ -1,0 +1,117 @@
+.investigations {
+  font-size: 14px;
+}
+.investigations .label,
+.investigations svg {
+  color: var(--cyan);
+}
+.investigations h1 {
+  margin-top: 8px;
+}
+.caseGrid {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.caseGrid section {
+  padding: 24px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.caseGrid h2 {
+  font-size: 19px;
+  margin: 6px 0 14px;
+}
+.caseGrid h3,
+.caseGrid .queue h2:not(:first-child) {
+  font-size: 16px;
+  margin: 26px 0 16px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.caseGrid p {
+  margin: 8px 0;
+}
+.caseGrid small {
+  display: block;
+  font-size: 12px;
+  margin-top: 6px;
+  color: var(--muted);
+}
+.caseGrid svg {
+  display: inline;
+}
+.caseGrid label {
+  display: block;
+  margin: 18px 0 10px;
+}
+.caseGrid input,
+.caseGrid select,
+.caseGrid textarea,
+.caseGrid .queue button,
+.caseGrid .evidence {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--background);
+  color: var(--foreground);
+  text-align: left;
+}
+.caseGrid input[type="file"]::file-selector-button {
+  margin-right: 8px;
+  color: var(--cyan);
+  cursor: pointer;
+}
+.caseGrid button:disabled {
+  opacity: 0.6;
+}
+.caseGrid .queue button[aria-pressed="true"],
+.caseGrid .queue button:hover,
+.caseGrid .evidence:hover {
+  background: var(--hover);
+  border-color: var(--cyan);
+}
+.caseGrid .queue strong {
+  display: block;
+  color: var(--cyan);
+  margin-top: 10px;
+}
+.caseGrid .late {
+  color: var(--warning);
+}
+.caseGrid .eventLine {
+  border-left: 3px solid var(--cyan);
+  background: var(--background);
+  border-radius: 0 10px 10px 0;
+  padding: 16px;
+  margin-top: 10px;
+}
+.caseGrid .activity {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.caseGrid .activity strong {
+  text-transform: capitalize;
+}
+.caseGrid .queue {
+  max-height: 70vh;
+  overflow: auto;
+}
+@media (max-width: 760px) {
+  .caseGrid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .caseGrid section {
+    padding: 16px;
+  }
+  .caseGrid .queue {
+    max-height: 35vh;
+  }
+}

@@ -83,7 +83,7 @@ function metric(data: Summary, key: Widget) {
     case "SLA":
       return (
         <>
-          <b>{data.sla}%</b>Responses within target
+          <b>{data.incidents ? data.sla + "%" : "—"}</b>Cases within target
         </>
       );
   }
@@ -212,8 +212,8 @@ export default function Centre() {
             <div className="label">
               {data.name} ·{" "}
               {data.stored
-                ? "Stored events, sources and scores · Other metrics synthetic"
-                : "Synthetic data"}
+                ? "Stored events, cases and scores · Endpoint totals synthetic"
+                : "Synthetic preview · Cases and SLA from workspace"}
             </div>
             <div className="toolbar">
               <h1>Command Centre</h1>
@@ -241,6 +241,9 @@ export default function Centre() {
             </div>
             <Link className="inline-block underline mb-5" href="/risk">
               Explore risk factors →
+            </Link>
+            <Link className="inline-block underline mb-5 ml-4" href="/cases">
+              Investigations →
             </Link>
             <div className="widgets">
               {data.widgets.map((key) => {

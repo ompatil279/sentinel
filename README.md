@@ -119,3 +119,5 @@ Choose Explore risk factors in the Command Centre. Filter by asset or identity, 
 ### Case management
 
 Apply migration 008 and run detection for an ingested window. To reproduce Pune with the small generator use the final sign-in on 7 January 2026 at 23:47 India time, with its run UUID. Investigators can group pending alerts, assign ownership and record decisions using the [incident endpoints](docs/api.md). Use pre-redacted plain text only. Deadlines are local indicators and do not send notifications.
+
+From the Command Centre, open Investigations. Choose Group into case, assign an investigator and enter a comment. The event timeline and attachment history stay with the case. Enter a root cause and corrective action to resolve. A reason is required to reopen.
