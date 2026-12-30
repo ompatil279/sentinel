@@ -28,3 +28,4 @@
 - Step 17 adds SAGE with scoped summaries, citation checks, feedback, three languages and optional loopback topic routing.
 - Adds the SAGE sidebar, case summaries, evidence previews and answer feedback on desktop and mobile.
 - Step 18 adds an evidence-backed investigation graph with bounded expansion and scoped SAGE selection summaries.
+- Adds D3 graph navigation, timeline playback, search, node filters, relationship list and a selection summary.

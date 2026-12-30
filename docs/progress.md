@@ -108,7 +108,7 @@ Step 17 UI verified at b2927083bad928df1833d8990d271b15634d776b.
 
 ## Step 18 receipt
 
-28 gateway tests passed with Ruff and mypy. Verified the Pune account, device, event, alert and case edges, cyclic contextual links, unknown nodes, selection citations, permission revocation and a 5,000-event case returning 20 evidence pairs. Graph UI pending.
+28 gateway tests passed with Ruff and mypy. Verified the Pune account, device, event, alert and case edges, cyclic contextual links, unknown nodes, selection citations, permission revocation and a 5,000-event case returning 20 evidence pairs. API verified at aa7054021f6764002f30ce6667ca82e685562eef. All 18 browser tests, lint, types and build passed. Verified expansion, evidence, filters, zoom, playback, keyboard list and SAGE selection at both widths. [Desktop](screenshots/graph-1440.png) · [Mobile](screenshots/graph-390.png) · [PR draft](pr-18.md). Expansion is limited to 12 contextual observations. Next Step 19.
 
 ## Guide sequence
 
@@ -129,7 +129,7 @@ Step 17 UI verified at b2927083bad928df1833d8990d271b15634d776b.
 - [x] 15 · Machine learning integration
 - [x] 16 · Behaviour analytics
 - [x] 17 · AI security assistant
-- [ ] 18 · Investigation graph
+- [x] 18 · Investigation graph
 - [ ] 19 · Endpoint monitoring
 - [ ] 20 · Cloud security monitoring
 - [ ] 21 · Simulation laboratory

@@ -216,6 +216,12 @@ export default function Cases() {
                 <div className="label">{item.status}</div>
                 <h2>{item.title}</h2>
                 <Sage caseId={item.id} />
+                <Link
+                  className="block mt-3 underline"
+                  href={"/graph?case=" + item.id}
+                >
+                  Investigation graph →
+                </Link>
                 <p>
                   <Clock3 size={16} /> <Deadline item={item} /> ·{" "}
                   {time(item.due_at)}

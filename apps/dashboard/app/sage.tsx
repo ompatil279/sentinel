@@ -52,7 +52,13 @@ async function request<T>(suffix: string, body?: object): Promise<T> {
     );
   return r.json();
 }
-export default function Sage({ caseId }: { caseId?: string }) {
+export default function Sage({
+  caseId,
+  events,
+}: {
+  caseId?: string;
+  events?: string[];
+}) {
   const ref = useRef<HTMLDialogElement>(null),
     list = useRef<HTMLDivElement>(null);
   const [size, resize] = useState(472),
@@ -87,6 +93,7 @@ export default function Sage({ caseId }: { caseId?: string }) {
         question,
         locale,
         case_id: selected,
+        events: question === "Selection summary" ? events : undefined,
       });
       set([reply, ...items].slice(0, 20));
       edit("");
@@ -155,6 +162,11 @@ export default function Sage({ caseId }: { caseId?: string }) {
           </label>
         </div>
         <div className="sagePrompts">
+          {events?.length ? (
+            <button disabled={busy} onClick={() => ask("Selection summary")}>
+              Summarize selection
+            </button>
+          ) : null}
           {caseId && (
             <button disabled={busy} onClick={() => ask("Case summary", caseId)}>
               Summarize this case

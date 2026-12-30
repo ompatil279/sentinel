@@ -1,0 +1,137 @@
+.relations {
+  font-size: 14px;
+}
+.relations .label,
+.graphTools,
+.playbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.relations .label {
+  color: var(--cyan);
+}
+.relations h1 {
+  margin: 10px 0 22px;
+}
+.graphTools {
+  flex-wrap: wrap;
+}
+.graphTools input,
+.graphTools select {
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 12px;
+  max-width: 100%;
+  min-width: 0;
+}
+.graphTools input {
+  flex: 1;
+}
+.graphGrid {
+  display: grid;
+  grid-template-columns: 2.3fr 1fr;
+  gap: 16px;
+}
+.graphGrid section {
+  min-width: 0;
+  margin: 18px 0;
+}
+.relations .canvas {
+  height: 430px;
+  display: grid;
+  overflow: auto;
+  grid-template-columns: 100%;
+  grid-template-rows: 100%;
+  place-items: start;
+  background:
+    radial-gradient(#20324b 1px, transparent 1px) 0 0/18px 18px,
+    #09111f;
+  color: #b9c7da;
+}
+.canvas > svg {
+  width: 100%;
+  height: 430px;
+}
+.canvas g {
+  cursor: pointer;
+}
+.canvas g:focus circle,
+.canvas g:hover circle {
+  stroke: white;
+}
+.playbar {
+  padding: 14px 16px 0;
+}
+.playbar input {
+  flex: 1;
+  accent-color: var(--cyan);
+  min-width: 0;
+}
+.playbar + p {
+  padding: 10px 16px 16px;
+  font-size: 12px;
+}
+.nodeInfo {
+  padding: 20px;
+  overflow-wrap: anywhere;
+  max-height: 535px;
+  overflow-y: auto;
+}
+.nodeInfo h2 {
+  margin: 8px 0 18px;
+  font-size: 20px;
+}
+.nodeInfo h3 {
+  margin: 22px 0 12px;
+}
+.nodeInfo > button {
+  margin: 0 8px 10px 0;
+  font-size: 13px;
+  display: flex;
+}
+.observation {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.observation p {
+  font-size: 12px;
+  margin-top: 6px;
+}
+.relations .observation small,
+.relations li small {
+  display: block;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+.relations summary {
+  cursor: pointer;
+  color: var(--foreground);
+  padding: 10px 0;
+}
+.relations li {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.relations li button {
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .graphGrid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .graphGrid .nodeInfo {
+    margin-top: 0;
+  }
+  .relations .canvas,
+  .canvas > svg {
+    height: 325px;
+  }
+  .graphTools input {
+    min-width: 140px;
+  }
+}

@@ -127,6 +127,50 @@ print(json.dumps({"ingest":{"organization":str(org),"records":[e.model_dump(mode
     await launch.click();
     await expect(panel.locator("article")).toHaveCount(2);
     await panel.getByLabel("Close SAGE").click();
+    await page.getByText("Investigation graph →").click();
+    await expect(page.getByText("5 nodes · 4 links")).toBeVisible();
+    const graph = page.getByRole("group", { name: "Evidence relationships" });
+    await expect(
+      graph.getByRole("button", { name: "Device LAPTOP-104" }),
+    ).toBeVisible();
+    await graph
+      .getByRole("button", { name: "Account Employee-024" })
+      .press("Enter");
+    await page.getByText("Relationship list · 4").click();
+    await expect(page.locator(".relations li")).toHaveCount(4);
+    await page.screenshot({
+      path: "test-results/graph-" + width + ".png",
+      fullPage: true,
+    });
+    await launch.click();
+    await panel.getByText("Summarize selection").click();
+    await expect(panel.getByText(/The selection contains/)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.getByLabel("Zoom in").click();
+    expect(
+      await page
+        .locator(".canvas")
+        .evaluate((n) => n.scrollWidth > n.clientWidth),
+    ).toBe(true);
+    await page.getByLabel("Zoom out").click();
+    await page.getByText("Expand activity").click();
+    await expect(page.getByText(/Limited context/)).toBeVisible();
+    await page.getByLabel("Find node").fill("no-matches");
+    await expect(page.getByText("No matching nodes")).toBeVisible();
+    await page.getByLabel("Find node").fill("");
+    await page.getByLabel("Node type").selectOption("Cloud");
+    await expect(
+      graph.getByRole("button", { name: /Cloud/ }).first(),
+    ).toBeVisible();
+    await page.getByLabel("Node type").selectOption("");
+    await page.getByLabel("Play timeline").click();
+    await page.getByLabel("Pause timeline").click();
+    await page.getByLabel("Timeline position").press("End");
+    await page.getByText("Collapse", { exact: true }).click();
+    await expect(page.getByText("5 nodes · 4 links")).toBeVisible();
+    await page
+      .getByRole("link", { name: "Investigations", exact: true })
+      .click();
     await page.getByText("Identity profile").click();
     await expect(page.getByText("Outside observed hours")).toBeVisible();
     await expect(page.getByText(/27 prior events/)).toBeVisible();

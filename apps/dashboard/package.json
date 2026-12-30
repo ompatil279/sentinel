@@ -12,6 +12,8 @@
     "@sentinel/shared-types": "*",
     "@sentinel/ui": "*",
     "@tailwindcss/postcss": "^4",
+    "@types/d3-force": "^3.0.10",
+    "d3-force": "^3.0.1",
     "d3-geo": "^3.1.2",
     "lucide-react": "^0.577",
     "next": "16.5.3",
