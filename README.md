@@ -121,3 +121,17 @@ Choose Explore risk factors in the Command Centre. Filter by asset or identity, 
 Apply migration 008 and run detection for an ingested window. To reproduce Pune with the small generator use the final sign-in on 7 January 2026 at 23:47 India time, with its run UUID. Investigators can group pending alerts, assign ownership and record decisions using the [incident endpoints](docs/api.md). Use pre-redacted plain text only. Deadlines are local indicators and do not send notifications.
 
 From the Command Centre, open Investigations. Choose Group into case, assign an investigator and enter a comment. The event timeline and attachment history stay with the case. Enter a root cause and corrective action to resolve. A reason is required to reopen.
+
+### Synthetic model comparison
+
+The gateway reads a small metrics report. Training is optional and runs offline after package installation. On Linux x86-64 from the repository root use a separate Python 3.12 environment.
+
+```sh
+uv venv --python 3.12 ml/.venv
+uv pip install --python ml/.venv/bin/python -r ml/requirements.lock
+uv pip install --python ml/.venv/bin/python --no-deps --index-url https://download.pytorch.org/whl/cpu -r ml/torch.lock
+ml/.venv/bin/python -m pytest -q ml
+ml/.venv/bin/python ml/train.py
+```
+
+The final command regenerates services/api-gateway/gateway/evaluation.json. The benchmark stores aggregate metrics only. Review [the evaluation protocol](docs/model-evaluation.md) before comparing scores.

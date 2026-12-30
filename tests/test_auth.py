@@ -1,4 +1,5 @@
 import secrets
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -501,3 +502,31 @@ def test_case_replay(owner: tuple[TestClient, dict[str, str]]) -> None:
     assert c.post(url).status_code == 403
     assert c.get(path).status_code == 403
     assert c.get(root + "summary").json()["sla"] == 0
+
+
+def test_evaluation_fallback(
+    owner: tuple[TestClient, dict[str, str]],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    from gateway import evaluation
+
+    c, _ = owner
+    url = "/api/dashboard/evaluation"
+    assert client().get(url).status_code == 401
+    report = c.get(url).json()
+    assert report["synthetic"] and len(report["models"]) == 5
+    missing = tmp_path / "missing.json"
+    monkeypatch.setattr(evaluation, "REPORT", missing)
+    for invalid in [None, '{"synthetic":false}', "bad input"]:
+        if invalid is not None:
+            missing.write_text(invalid)
+        assert c.get(url).json() is None
+        assert c.post(
+            "/api/dashboard/detection/preview",
+            json={
+                "start": "2025-01-01T00:00:00Z",
+                "end": "2025-01-01T00:01:00Z",
+                "provenance": "authorized",
+            },
+        ).json() == {"findings": [], "created": []}

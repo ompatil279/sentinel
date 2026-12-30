@@ -99,3 +99,7 @@ Investigation permission is required throughout /api/dashboard/cases. Every POST
 - POST /{id}/download/{file} verifies the retained SHA-256 digest and logs successful access. Uploads accept plain text up to 64 KiB. Text is trimmed and filtered for common credential markers and email addresses before hashing. Only submit approved, pre-redacted material. This stores a held derivative, not the original forensic file.
 
 The Pune rule flags sign-ins from 22:00 through 05:59 India time when the office is Pune and an identity is present. Its 15-minute suppression applies per identity and run.
+
+### Model evaluation
+
+GET /api/dashboard/evaluation requires an authenticated summary reader. It returns a validated aggregate synthetic benchmark or null for absent, malformed or inconsistent reports. No user telemetry is included. Detection continues to use rules even when the benchmark is unavailable.

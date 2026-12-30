@@ -21,3 +21,4 @@
 - Adds an interactive posture breakdown, daily comparison and filterable inventory risk list.
 - Step 14 adds manual alert grouping, an investigation timeline, assignments, held evidence, access history, four-hour deadlines and lifecycle validation.
 - Adds the investigation queue, event timeline, assignment and access history screens. The dashboard uses actual case and deadline totals.
+- Step 15 adds an isolated five-model CPU benchmark, chronological validation, a shared holdout and a read-only evaluation endpoint.

@@ -12,6 +12,7 @@ from pydantic import BaseModel
 from .auth import router
 from .cases import router as cases_router
 from .detection import router as detection
+from .evaluation import router as evaluation_router
 from .ingest import router as ingestion
 from .oidc import configure
 from .risk import router as risk_router
@@ -77,4 +78,5 @@ app.include_router(ingestion)
 app.include_router(search_router)
 app.include_router(cases_router)
 app.include_router(risk_router)
+app.include_router(evaluation_router)
 app.include_router(detection)

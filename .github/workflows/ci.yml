@@ -51,3 +51,18 @@ jobs:
           go vet ./...
           go test ./...
           go build -o "$RUNNER_TEMP/projection" .
+  evaluation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          uv venv --python 3.12 ml/.venv
+          uv pip install --python ml/.venv/bin/python -r ml/requirements.lock
+          uv pip install --python ml/.venv/bin/python --no-deps --index-url https://download.pytorch.org/whl/cpu -r ml/torch.lock
+          ml/.venv/bin/python -m pytest -q ml
+          ml/.venv/bin/mypy --ignore-missing-imports ml
+          uv run ruff check ml
