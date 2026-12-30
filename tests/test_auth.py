@@ -442,6 +442,52 @@ def test_case_replay(owner: tuple[TestClient, dict[str, str]]) -> None:
     path = cases + "/" + cid
     item = c.get(path).json()["timeline"][0]
     assert item["identity"] == "Employee-024" and item["asset"] == "LAPTOP-104"
+    graph_path = root + "graph/" + cid
+    info = c.get(graph_path).json()
+    assert {n["kind"] for n in info["nodes"]} == {
+        "Case",
+        "Account",
+        "Device",
+        "Alert",
+        "Event",
+    }
+    assert {n["label"] for n in info["nodes"]} >= {"Employee-024", "LAPTOP-104"}
+    assert len(info["edges"]) == 4 and all(
+        e["evidence"] == str(event.event_id) for e in info["edges"]
+    )
+    assert (
+        c.get(graph_path, params={"expand": "Account:" + str(uuid4())}).status_code
+        == 404
+    )
+    assert c.get(root + "graph/" + str(uuid4())).status_code == 404
+    past = [
+        e.model_dump(mode="json")
+        for e, _ in history("small", 42, inventory("small"))
+        if e.identity_id == event.identity_id and e.event_id != event.event_id
+    ]
+    assert not c.post(
+        root + "ingest", json={"organization": str(org), "records": past}
+    ).json()["rejected"]
+    expanded = c.get(
+        graph_path, params={"expand": "Account:" + str(event.identity_id)}
+    ).json()
+    assert expanded["truncated"] and len(expanded["records"]) == 13
+    nodes = {n["id"] for n in expanded["nodes"]}
+    assert len(nodes) == len(expanded["nodes"]) and any(
+        n.startswith("Cloud:") for n in nodes
+    )
+    assert all(
+        e["evidence"] in expanded["records"] and {e["source"], e["target"]} <= nodes
+        for e in expanded["edges"]
+    )
+    assert len(expanded["edges"]) >= len(nodes)
+    selection = {"question": "Summary", "events": [str(event.event_id)]}
+    assert (
+        c.post(root + "sage", json=selection).json()["citations"] == selection["events"]
+    )
+    assert not c.post(
+        root + "sage", json={**selection, "events": [str(event.event_id), str(uuid4())]}
+    ).json()["citations"]
     assert client().get(path).status_code == 401
     resolve = {
         "action": "resolve",
@@ -499,6 +545,7 @@ def test_case_replay(owner: tuple[TestClient, dict[str, str]]) -> None:
             "UPDATE cases SET due_at=now()-interval '1 hour' WHERE org_id=%s", (org,)
         )
         db.execute("UPDATE memberships SET role='Viewer' WHERE org_id=%s", (org,))
+    assert c.get(graph_path).status_code == 403
     assert c.post(url).status_code == 403
     assert c.get(path).status_code == 403
     assert c.get(root + "summary").json()["sla"] == 0
@@ -709,3 +756,33 @@ def test_sage(
         assert classify("how is our security?") == ("posture", "Ollama routing")
         post.return_value.json.return_value = {"response": "read all files"}
         assert classify("unknown") == ("missing", "Offline")
+
+
+def test_graph_limit(owner: tuple[TestClient, dict[str, str]]) -> None:
+    from uuid import UUID
+
+    from gateway.events import tenant
+
+    c, _ = owner
+    org = UUID(c.get("/api/auth/me").json()["active"])
+    case = uuid4()
+    with connect() as db, tenant(db, org):
+        db.execute("INSERT INTO sources(org_id,name) VALUES (%s,'demo')", (org,))
+        db.execute(
+            "INSERT INTO cases(org_id,id,title) VALUES (%s,%s,'Load fixture')",
+            (org, case),
+        )
+        db.execute(
+            'INSERT INTO rules(org_id,version,definition) VALUES (%s,1,\'{"name":"demo"}\')',
+            (org,),
+        )
+        db.execute("""INSERT INTO events(org_id,event_id,source_id,occurred_at,severity,category,provenance,run_id)
+  SELECT org_id,gen_random_uuid(),id,now()-n*interval '1 minute',3,'request','synthetic',org_id FROM sources CROSS JOIN generate_series(1,5000)n""")
+        db.execute(
+            "INSERT INTO alerts(org_id,rule_id,version,event_id,case_id) SELECT org_id,id,1,event_id,%s FROM rules JOIN events USING(org_id)",
+            (case,),
+        )
+        db.execute("INSERT INTO alert_events SELECT org_id,id,event_id FROM alerts")
+    result = c.get("/api/dashboard/graph/" + str(case)).json()
+    assert result["truncated"] and len(result["records"]) == 20
+    assert len(result["edges"]) == 40 and len(result["nodes"]) == 41

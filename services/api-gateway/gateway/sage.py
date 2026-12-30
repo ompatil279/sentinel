@@ -25,6 +25,7 @@ TOPICS = {
 }
 MESSAGES = {
     "en": {
+        "selection": "The selection contains {n} events. Peak severity is {peak} of 5.",
         "missing": "I don't have enough supporting evidence for this question.",
         "critical": "Cases opened in the last 24 hours with severity 5 evidence · {n}",
         "weekly": "The last 7 days recorded {n} events, compared with {before} in the preceding 7 days.",
@@ -32,6 +33,7 @@ MESSAGES = {
         "case": "This case links {n} distinct event{suffix}. The highest recorded severity is {peak} of 5.",
     },
     "hi": {
+        "selection": "चयन में {n} घटनाएँ हैं। अधिकतम गंभीरता 5 में से {peak} है।",
         "missing": "इस प्रश्न के लिए पर्याप्त प्रमाण उपलब्ध नहीं हैं।",
         "critical": "पिछले 24 घंटों में खुले {n} मामलों में गंभीरता स्तर 5 के प्रमाण हैं।",
         "weekly": "पिछले 7 दिनों में {n} घटनाएँ दर्ज हुईं। उससे पहले के 7 दिनों में {before} घटनाएँ थीं।",
@@ -39,6 +41,7 @@ MESSAGES = {
         "case": "इस मामले से {n} अलग घटनाएँ जुड़ी हैं। अधिकतम गंभीरता 5 में से {peak} है।",
     },
     "mr": {
+        "selection": "निवडीमध्ये {n} घटना आहेत. सर्वाधिक तीव्रता 5 पैकी {peak} आहे.",
         "missing": "या प्रश्नासाठी पुरेसा पुरावा उपलब्ध नाही.",
         "critical": "गेल्या 24 तासांत उघडलेल्या {n} प्रकरणांमध्ये तीव्रता पातळी 5 चे पुरावे आहेत.",
         "weekly": "गेल्या 7 दिवसांत {n} घटना नोंदल्या गेल्या. त्याआधीच्या 7 दिवसांत {before} घटना होत्या.",
@@ -53,6 +56,7 @@ class Question(BaseModel):
     question: str = Field(min_length=1, max_length=320)
     locale: Literal["en", "hi", "mr"] = "en"
     case_id: UUID | None = None
+    events: list[UUID] = Field(default_factory=list, max_length=8)
 
 
 class Feedback(BaseModel):
@@ -149,8 +153,20 @@ def ask(request: Request, body: Question) -> Row:
         s = session(db, request, "investigate")
         audit(db, s["org_id"], s["user_id"], "sage.ask")
         scope(db, s)
-        topic, mode = ("case", "Offline") if body.case_id else classify(body.question)
-        facts, refs = retrieve(db, topic, body.case_id, datetime.now(UTC))
+        if body.events:
+            topic, mode = "selection", "Offline"
+            refs = validated(db, list(dict.fromkeys(body.events)))
+            summary = db.execute(
+                "SELECT count(*) n,max(severity) peak FROM events WHERE event_id=ANY(%s::uuid[])",
+                (refs,),
+            ).fetchone()
+            assert summary
+            facts = summary
+        else:
+            topic, mode = (
+                ("case", "Offline") if body.case_id else classify(body.question)
+            )
+            facts, refs = retrieve(db, topic, body.case_id, datetime.now(UTC))
         refs = validated(db, refs)
         answer = MESSAGES[body.locale][topic if refs else "missing"].format(
             suffix="" if facts.get("n") == 1 else "s", **facts

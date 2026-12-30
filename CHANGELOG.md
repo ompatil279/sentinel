@@ -27,3 +27,4 @@
 - Adds hourly activity charts, event comparison, review feedback and two-way navigation between profiles and cases.
 - Step 17 adds SAGE with scoped summaries, citation checks, feedback, three languages and optional loopback topic routing.
 - Adds the SAGE sidebar, case summaries, evidence previews and answer feedback on desktop and mobile.
+- Step 18 adds an evidence-backed investigation graph with bounded expansion and scoped SAGE selection summaries.

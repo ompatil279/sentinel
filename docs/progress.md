@@ -104,6 +104,12 @@ Step 16 UI verified at f9cc4062134b0df34f8f365f9aa38837ed37fdc3.
 
 27 Python tests passed twice, plus Ruff and mypy. All six expected synthetic citations matched across critical cases, weekly trends, posture changes and a case summary. Checked unsupported requests, misleading payloads, missing evidence, per-user isolation, revocation and deterministic fallback. Ollama routing was simulated. Live model unverified. API verified at 146dd0b15432467e9a4dbdbf7652bfd51126b71d. 18 browser tests passed. After wording and layout corrections the 27 gateway tests, both sidebar checks, lint, types and production build passed. [Desktop](screenshots/sage-1440.png) · [Mobile](screenshots/sage-390.png). Next Step 18.
 
+Step 17 UI verified at b2927083bad928df1833d8990d271b15634d776b.
+
+## Step 18 receipt
+
+28 gateway tests passed with Ruff and mypy. Verified the Pune account, device, event, alert and case edges, cyclic contextual links, unknown nodes, selection citations, permission revocation and a 5,000-event case returning 20 evidence pairs. Graph UI pending.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup

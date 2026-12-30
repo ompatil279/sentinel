@@ -121,3 +121,9 @@ All routes under /api/dashboard/sage require active investigation permission. PO
 - POST /{id}/feedback accepts a helpful boolean. GET /{id}/evidence/{event} returns only the cited event ID, timestamp, normalized category, severity and provenance. Evidence access is audited.
 - Aggregate references are representative observations, not exhaustive proofs. The comparison queries cite one observation per window. The case summaries cite at most eight events. The critical query cites one example per case for up to eight cases.
 - Optional Ollama routing sends a filtered question to loopback port 11434 with a three-second HTTP timeout. No log text or case content is sent. A fixed topic allowlist constrains the result. Unsupported outputs and connection failures use local keyword routing. Figures and references always come from database queries. No response executes an action.
+
+### Investigation graph
+
+GET /api/dashboard/graph/{case_id} requires investigation access. The initial graph includes the latest 20 alert-event pairs. Each edge carries the supporting event UUID. Account, device and resource edges are derived from event fields. Alert and case edges use alert_events and the alert's case assignment. Cloud nodes represent app or server IDs referenced by the event, without fetching provider data.
+
+Pass one expandable node ID as the expand parameter to add up to 12 observations in the same stream through the latest case event. Expansion replaces previous context. The truncated flag indicates omitted rows. Unknown or unlinked expansions and inaccessible cases return 404. POST /api/dashboard/sage also accepts events with up to eight UUIDs. The summary uses only in-scope events and abstains for an incomplete selection.
