@@ -143,3 +143,7 @@ Open Model evaluation from the Command Centre. Change the metric to reorder the 
 Apply migration 009. Ingest the small simulation chronologically. Look up Employee-024 or LAPTOP-104. Compare the Pune sign-ins at 09:04 and 23:47 IST on 7 January 2026. The [profile API](docs/api.md) explains time and sample limits.
 
 Open Behaviour profiles from the Command Centre or choose Identity profile in an investigation timeline. Select an earlier observation, switch between employee and device, or record expected or unexpected activity. Linked cases open directly in Investigations.
+
+### SAGE investigation summaries
+
+Apply migration 010. Investigators can ask about critical cases opened in 24 hours, weekly event counts and daily posture changes, or summarize a selected case. English, Hindi and Marathi answers work offline. To opt into local topic classification set SAGE_OLLAMA_MODEL to the name of a model already installed in Ollama on the gateway host. Leave it unset for deterministic routing. No model is downloaded or invoked by default.

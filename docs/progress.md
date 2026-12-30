@@ -98,6 +98,12 @@ Step 15 UI verified at 071d8aa975e822f027d827e27780e261382ca842.
 
 26 Python tests passed with lint and types. Seed 42 Pune sign-in at 09:04 has 24 prior events and no deviation. The 23:47 sign-in has 27 prior events and falls outside observed hours. Verified cold start, device lookup, feedback and unchanged baselines after later and backfilled events. API verified at 0c83191e907569bb70881374f42b2782885632d1. Production build, lint, types and 18 browser tests passed. Reran both profile widths after correcting hour labels and adding empty and outage checks. [Desktop](screenshots/behavior-1440.png) · [Mobile](screenshots/behavior-390.png). India time only. Next Step 17.
 
+Step 16 UI verified at f9cc4062134b0df34f8f365f9aa38837ed37fdc3.
+
+## Step 17 receipt
+
+27 Python tests passed twice, plus Ruff and mypy. All six expected synthetic citations matched across critical cases, weekly trends, posture changes and a case summary. Checked unsupported requests, misleading payloads, missing evidence, per-user isolation, revocation and deterministic fallback. Ollama routing was simulated. Live model unverified. Sidebar pending.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup

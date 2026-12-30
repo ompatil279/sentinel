@@ -25,3 +25,4 @@
 - Adds a responsive synthetic evaluation view with metric sorting, model selection, software versions and rules-only fallback.
 - Step 16 builds identity and device baselines with hour distributions, device and app history, sign-in rates, transfers, drift, feedback and case references.
 - Adds hourly activity charts, event comparison, review feedback and two-way navigation between profiles and cases.
+- Step 17 adds SAGE with scoped summaries, citation checks, feedback, three languages and optional loopback topic routing.

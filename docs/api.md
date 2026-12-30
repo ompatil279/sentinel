@@ -111,3 +111,13 @@ Investigators can GET /api/dashboard/behavior with kind identity or device, exac
 Hours use Asia/Kolkata. Fewer than five observations suppress deviations. A time is unusual if no observed hour is within one hour on the 24-hour clock. Other signals include an unfamiliar device or application, a fifth sign-in within one hour and a transfer exceeding three times the median prior volume. Drift compares the share of observations outside 06:00–22:00 across the newest and oldest equal halves of the baseline, in percentage points. It requires at least five records per half.
 
 POST /api/dashboard/behavior/feedback with kind, event_id and verdict expected or unexpected. The authenticated investigator's verdict is audited and scoped to the user, event, organization and profile kind. Feedback does not change past assessments.
+
+### SAGE
+
+All routes under /api/dashboard/sage require active investigation permission. POST requests require the session, challenge header and origin.
+
+- POST the collection with question (up to 320 characters), locale en, hi or mr and an optional case_id. Setting case_id always selects the specific case summary. The fixed queries inspect severity 5 cases opened in 24 hours, adjacent seven-day event counts or adjacent 24-hour posture scores. Cases cover the active organization, while trend and posture use the risk policy's selected stream. Missing supporting data causes abstention.
+- GET the collection returns the user's last 20 answers in this organization. The system stores topic, locale, routing mode, summary, evidence references and feedback. Raw questions are omitted. References are rechecked on read.
+- POST /{id}/feedback accepts a helpful boolean. GET /{id}/evidence/{event} returns only the cited event ID, timestamp, normalized category, severity and provenance. Evidence access is audited.
+- Aggregate references are representative observations, not exhaustive proofs. The comparison queries cite one observation per window. The case summaries cite at most eight events. The critical query cites one example per case for up to eight cases.
+- Optional Ollama routing sends a filtered question to loopback port 11434 with a three-second HTTP timeout. No log text or case content is sent. A fixed topic allowlist constrains the result. Unsupported outputs and connection failures use local keyword routing. Figures and references always come from database queries. No response executes an action.
