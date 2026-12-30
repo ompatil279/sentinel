@@ -127,3 +127,15 @@ All routes under /api/dashboard/sage require active investigation permission. PO
 GET /api/dashboard/graph/{case_id} requires investigation access. The initial graph includes the latest 20 alert-event pairs. Each edge carries the supporting event UUID. Account, device and resource edges are derived from event fields. Alert and case edges use alert_events and the alert's case assignment. Cloud nodes represent app or server IDs referenced by the event, without fetching provider data.
 
 Pass one expandable node ID as the expand parameter to add up to 12 observations in the same stream through the latest case event. Expansion replaces previous context. The truncated flag indicates omitted rows. Unknown or unlinked expansions and inaccessible cases return 404. POST /api/dashboard/sage also accepts events with up to eight UUIDs. The summary uses only in-scope events and abstains for an incomplete selection.
+
+### Endpoint monitoring
+
+GET /api/dashboard/endpoints requires investigator access. The response includes organization UUID, selected telemetry stream, inventory, ownership, application associations, criticality, current risk, last heartbeat and state. GET /api/dashboard/endpoints/{asset_uuid} returns up to 30 latest observations, inventory revisions and missing-heartbeat alerts per list. Silence beyond ten minutes is stale. Never-observed devices have unknown state. The dashboard uses the same counts. Risk uses the separate risk-v1 freshness bands and includes flagged event evidence.
+
+POST /api/dashboard/endpoints requires management permission and the active organization UUID. Provide a source and at most 500 inventory and 500 heartbeat entries. Example with fictitious field values follows. Replace organization and timestamps with approved values.
+
+```json
+{"organization":"00000000-0000-4000-8000-000000000001","source":"mdm","inventory":[{"device":"LAPTOP-104","platform":"Windows 11","owner":"Employee-024","criticality":4,"apps":["Portal"],"observed_at":"2026-01-07T04:00:00Z"}],"heartbeats":[{"device":"LAPTOP-104","observed_at":"2026-01-07T04:10:00Z"}]}
+```
+
+Records are atomic per request. Exact device IDs reconcile across sources. The newest inventory timestamp wins with lexical source order breaking ties. Conflicting same-source revisions at the same instant are rejected. Repeated source, device and UTC heartbeat timestamps use the same event ID. Unknown devices require inventory first. Heartbeats enter the authorized telemetry path and outbox. No device polling occurs.

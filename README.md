@@ -155,3 +155,7 @@ Use Ask SAGE on the Command Centre or open a case and choose Summarize this case
 Start from a case with linked event evidence. The graph API and SAGE selection summary require investigator access. The API limits evidence and expansion sizes independently. See [API conventions](docs/api.md).
 
 Choose Investigation graph inside a case. Select an account or device to expand its activity, filter by node type and replay the timeline. The relationship list supports keyboard navigation. Ask SAGE to summarize up to eight events supporting the selected node.
+
+### Endpoint inventory
+
+Apply migration 011. Owners may import approved observations in the active organization. Use a dedicated workspace for demonstrations. The API processes inventory before heartbeats. Open [the endpoint reference](docs/api.md) for the JSON format. Run detection over the relevant authorized interval to record missed heartbeats. Recovery changes the current state while preserving prior alerts.

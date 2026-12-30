@@ -786,3 +786,93 @@ def test_graph_limit(owner: tuple[TestClient, dict[str, str]]) -> None:
     result = c.get("/api/dashboard/graph/" + str(case)).json()
     assert result["truncated"] and len(result["records"]) == 20
     assert len(result["edges"]) == 40 and len(result["nodes"]) == 41
+
+
+def test_endpoints(owner: tuple[TestClient, dict[str, str]]) -> None:
+    from datetime import UTC, datetime, timedelta
+
+    c, _ = owner
+    url = "/api/dashboard/endpoints"
+    now = datetime.now(UTC)
+
+    def ago(minutes: int) -> str:
+        return (now - timedelta(minutes=minutes)).isoformat()
+
+    org = c.get("/api/auth/me").json()["active"]
+    record = {
+        "platform": "Windows 11",
+        "owner": "Employee-024",
+        "device": "LAPTOP-104",
+        "apps": ["Portal", "Analytics"],
+        "criticality": 5,
+        "observed_at": ago(30),
+    }
+    batch = {
+        "organization": org,
+        "source": "mdm",
+        "inventory": [record],
+        "heartbeats": [{"device": "LAPTOP-104", "observed_at": ago(12)}],
+    }
+    assert c.post(url, json={**batch, "organization": str(uuid4())}).status_code == 409
+    assert c.post(url, json=batch).json() == {
+        "inventory_updates": 1,
+        "new_heartbeats": 1,
+    }
+    assert c.post(url, json=batch).json() == {
+        "inventory_updates": 0,
+        "new_heartbeats": 0,
+    }
+    assert (
+        c.post(
+            url, json={**batch, "inventory": [{**record, "criticality": 2}]}
+        ).status_code
+        == 409
+    )
+    assert (
+        c.post(
+            url,
+            json={
+                **batch,
+                "source": "old",
+                "inventory": [
+                    {**record, "platform": "Windows 10", "observed_at": ago(40)}
+                ],
+                "heartbeats": [],
+            },
+        ).json()["inventory_updates"]
+        == 0
+    )
+    devices = c.get(url).json()["devices"]
+    assert (
+        len(devices) == 1
+        and devices[0]["state"] == "Stale"
+        and devices[0]["platform"] == "Windows 11"
+    )
+    path = url + "/" + devices[0]["id"]
+    run = "/api/dashboard/detection/run"
+    body = {"start": ago(25), "end": ago(0), "provenance": "authorized"}
+    assert len(c.post(run, json=body).json()["created"]) == 1
+    assert not c.post(run, json=body).json()["created"]
+    assert len(c.get(path).json()["alerts"]) == 1
+    assert c.get(url).json()["devices"][0]["risk"] > devices[0]["risk"]
+    assert (
+        c.post(
+            url,
+            json={
+                **batch,
+                "inventory": [],
+                "heartbeats": [{"device": "LAPTOP-104", "observed_at": ago(1)}],
+            },
+        ).json()["new_heartbeats"]
+        == 1
+    )
+    assert not c.post(run, json=body).json()["created"]
+    history = c.get(path).json()
+    assert (
+        len(history["alerts"]) == 1
+        and len(history["heartbeats"]) == 2
+        and len(history["revisions"]) == 2
+    )
+    assert c.get(url).json()["devices"][0]["state"] == "Online"
+    summary = c.get("/api/dashboard/summary").json()
+    assert summary["endpoints"] == summary["monitored"] == 1

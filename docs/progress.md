@@ -110,6 +110,12 @@ Step 17 UI verified at b2927083bad928df1833d8990d271b15634d776b.
 
 28 gateway tests passed with Ruff and mypy. Verified the Pune account, device, event, alert and case edges, cyclic contextual links, unknown nodes, selection citations, permission revocation and a 5,000-event case returning 20 evidence pairs. API verified at aa7054021f6764002f30ce6667ca82e685562eef. All 18 browser tests, lint, types and build passed. Verified expansion, evidence, filters, zoom, playback, keyboard list and SAGE selection at both widths. [Desktop](screenshots/graph-1440.png) · [Mobile](screenshots/graph-390.png) · [PR draft](pr-18.md). Expansion is limited to 12 contextual observations. Next Step 19.
 
+Step 18 UI verified at 548bb8fb00152067190f06f8dc399ccf0a0d7025.
+
+## Step 19 receipt
+
+29 Python tests passed with Ruff and mypy. A 12-minute silence followed by replay and recovery produced one heartbeat alert, one device, two heartbeat observations and two inventory revisions. Verified conflicts, late updates and dashboard totals. UI pending.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup

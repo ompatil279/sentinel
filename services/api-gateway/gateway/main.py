@@ -13,6 +13,7 @@ from .auth import router
 from .behavior import router as behavior_router
 from .cases import router as cases_router
 from .detection import router as detection
+from .endpoints import router as endpoints_router
 from .evaluation import router as evaluation_router
 from .graph import router as graph_router
 from .ingest import router as ingestion
@@ -79,6 +80,7 @@ configure(app)
 app.include_router(dashboard)
 app.include_router(ingestion)
 app.include_router(search_router)
+app.include_router(endpoints_router)
 app.include_router(graph_router)
 app.include_router(sage_router)
 app.include_router(behavior_router)

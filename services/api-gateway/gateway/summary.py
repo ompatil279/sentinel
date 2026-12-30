@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 from .auth import protect, session
 from .db import connect
+from .endpoints import inventory
 from .risk import snapshot, stream
 
 router = APIRouter(prefix="/api/dashboard", dependencies=[Depends(protect)])
@@ -94,6 +95,7 @@ def summary(request: Request, window: Window = "24h") -> Summary:
                     """SELECT name, CASE WHEN last_seen IS NULL THEN 'Unknown' WHEN now()-last_seen>interval '5 minutes' THEN 'Delayed' ELSE 'Healthy' END AS status FROM sources ORDER BY name"""
                 )
             }
+        devices = inventory(db, stream(db))
         counts = db.execute(
             """SELECT count(*) incidents,coalesce(round(100*avg((coalesce(resolved_at,now())<=due_at)::int)),0)::int sla FROM cases WHERE opened_at>now()-(%s * interval '1 minute')""",
             (duration,),
@@ -109,8 +111,8 @@ def summary(request: Request, window: Window = "24h") -> Summary:
             incidents=incidents,
             risk=risk,
             sla=sla,
-            endpoints=1238,
-            monitored=1250,
+            endpoints=sum(d["state"] == "Online" for d in devices),
+            monitored=len(devices),
             events=sum(trend),
             trend=trend,
             sources=sources,
