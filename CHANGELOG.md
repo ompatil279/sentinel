@@ -31,3 +31,4 @@
 - Adds D3 graph navigation, timeline playback, search, node filters, relationship list and a selection summary.
 - Step 19 adds inventory reconciliation and heartbeat monitoring with device risk, alert history and dashboard totals.
 - Adds device filters, approved JSON import, per-device heartbeat history and linked application lists.
+- Step 20 imports CloudTrail JSON with account mapping, redaction, regional policy checks and case traceability.

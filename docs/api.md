@@ -139,3 +139,11 @@ POST /api/dashboard/endpoints requires management permission and the active orga
 ```
 
 Records are atomic per request. Exact device IDs reconcile across sources. The newest inventory timestamp wins with lexical source order breaking ties. Conflicting same-source revisions at the same instant are rejected. Repeated source, device and UTC heartbeat timestamps use the same event ID. Unknown devices require inventory first. Heartbeats enter the authorized telemetry path and outbox. No device polling occurs.
+
+### CloudTrail files
+
+POST /api/dashboard/cloud requires Owner and CSRF. Send the CloudTrail Records array (1–500), active organization UUID, account (12 digits as a string), alias (lowercase slug) and regions (expected regions). Optional unapproved lists event UUIDs explicitly verified as unapproved by the owner. Only successful administrative writes to IAM, Organizations and SSO qualify. Other operations remain unknown when readOnly is absent unless a recognized management verb identifies the change. Run detection over the authorized interval and triage the resulting unexpected-admin alert to link the case. An actor is required for that rule.
+
+Each record needs eventID (UUID), eventTime (past with timezone), recipientAccountId, eventSource, eventName and awsRegion. Optional userIdentity maps principalId, arn or userName in priority order. Resource links require resources[].ARN. Invalid records return zero-based rejected indices. No usable records returns 422. Mixed valid accounts, remapping and conflicts in normalized replay fields roll back with 409. Keep original files separately. Sentinel retains event UUIDs, times, service, operation, classification and region with account-scoped pseudonyms for actors and resources. Pseudonyms allow correlation and are not anonymous. Never include sensitive information in aliases. Request bodies and credentials are discarded.
+
+GET /api/dashboard/cloud requires investigation access. Returns 100 newest observations with offset pagination and optional resource filter. Feed freshness uses maximum event time per account, stale after one hour. Unusual means outside the configured regions, including global service events delivered elsewhere. The latest linked alert case appears after triage.

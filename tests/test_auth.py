@@ -876,3 +876,79 @@ def test_endpoints(owner: tuple[TestClient, dict[str, str]]) -> None:
     assert c.get(url).json()["devices"][0]["state"] == "Online"
     summary = c.get("/api/dashboard/summary").json()
     assert summary["endpoints"] == summary["monitored"] == 1
+
+
+def test_cloud(owner: tuple[TestClient, dict[str, str]]) -> None:
+    import json
+
+    c, _ = owner
+    url = "/api/dashboard/cloud"
+    org = c.get("/api/auth/me").json()["active"]
+    admin, read = json.loads(Path("tests/fixtures/cloudtrail.json").read_text())[
+        "Records"
+    ]
+    body = {
+        "organization": org,
+        "alias": "finance",
+        "account": "000000000001",
+        "regions": ["ap-south-1"],
+        "Records": [admin],
+        "unapproved": [admin["eventID"]],
+    }
+    assert c.post(url, json={**body, "organization": str(uuid4())}).status_code == 409
+    assert c.post(url, json=body).json()["accepted"] == 1
+    assert c.post(url, json=body).json()["duplicates"] == 1
+    assert c.post(url, json={**body, "alias": "other"}).status_code == 409
+    assert (
+        c.post(
+            url, json={**body, "Records": [read, {**admin, "eventName": "DeleteRole"}]}
+        ).status_code
+        == 409
+    )
+    assert len(c.get(url).json()["events"]) == 1
+    late = {**body, "Records": [read, {}], "unapproved": []}
+    assert c.post(url, json=late).json() == {
+        "accepted": 1,
+        "duplicates": 0,
+        "rejected": [1],
+    }
+    response = c.get(url)
+    assert all(
+        v not in response.text
+        for v in ("000000000001", "arn:aws", "demo-analyst", "omit-this-value")
+    )
+    a, b = response.json()["events"]
+    assert (
+        a["unusual"]
+        and not b["unusual"]
+        and a["change_kind"] == "Admin"
+        and b["change_kind"] == "Read"
+    )
+    assert a["actor"] == b["actor"] and a["original_id"] == admin["eventID"]
+    feed = response.json()["feeds"][0]
+    assert feed["latest"] == a["occurred_at"] and feed["stale"]
+    other = {**late, "alias": "support", "account": "000000000002"}
+    assert c.post(url, json=other).status_code == 409
+    assert (
+        c.post(
+            url,
+            json={
+                **other,
+                "Records": [{**read, "recipientAccountId": other["account"]}],
+            },
+        ).json()["accepted"]
+        == 1
+    )
+    assert len({r["actor"] for r in c.get(url).json()["events"]}) == 2
+    assert len(c.get(url, params={"resource": a["resources"][0]}).json()["events"]) == 2
+    run = c.post(
+        "/api/dashboard/detection/run",
+        json={
+            "start": read["eventTime"],
+            "end": "2026-01-07T12:16:00Z",
+            "provenance": "authorized",
+        },
+    )
+    aid = run.json()["created"][0]
+    cid = c.post("/api/dashboard/cases/triage/" + aid).json()["id"]
+    assert c.get(url).json()["events"][0]["case_id"] == cid

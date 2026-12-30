@@ -137,6 +137,10 @@ Step 18 UI verified at 548bb8fb00152067190f06f8dc399ccf0a0d7025.
 - [x] 17 · AI security assistant
 - [x] 18 · Investigation graph
 - [x] 19 · Endpoint monitoring
+## Step 20 receipt
+
+Step 19 UI verified at 72d548006c4072b202385956073cec6d89749c6c. Cloud API passed 30 Python tests, Ruff and mypy. Covered duplicate and conflicting replays, late arrivals, invalid records, separate accounts, resource filtering, redaction and an alert through case triage. Offline only. UI pending.
+
 - [ ] 20 · Cloud security monitoring
 - [ ] 21 · Simulation laboratory
 - [ ] 22 · Compliance dashboard

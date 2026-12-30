@@ -161,3 +161,7 @@ Choose Investigation graph inside a case. Select an account or device to expand 
 Apply migration 011. Owners may import approved observations in the active organization. Use a dedicated workspace for demonstrations. The API processes inventory before heartbeats. Open [the endpoint reference](docs/api.md) for the JSON format. Run detection over the relevant authorized interval to record missed heartbeats. Recovery changes the current state while preserving prior alerts.
 
 In Endpoint inventory, owners can select a JSON file up to 1 MiB and submit it with Import JSON. The screen fills in the active organization if omitted and rejects files naming another workspace. Refresh to recalculate states, filter by application, platform or owner, and select a row for history.
+
+### Cloud audit
+
+Apply migration 012. Use an isolated test organization for [the fictitious CloudTrail export](tests/fixtures/cloudtrail.json). The importer treats owner-submitted files as authorized telemetry in that organization. Use account 000000000001, alias finance and expected region ap-south-1. No AWS credentials or network access are needed. See [API details](docs/api.md) before importing. Account mappings are fixed by the first successful import.

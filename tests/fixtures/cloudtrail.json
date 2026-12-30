@@ -1,0 +1,27 @@
+{
+  "Records": [
+    {
+      "eventID": "368cb91b-9f69-4e18-92bd-b2d114f297a9",
+      "eventTime": "2026-01-07T12:15:00Z",
+      "recipientAccountId": "000000000001",
+      "awsRegion": "eu-west-1",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "UpdateRole",
+      "readOnly": false,
+      "resources": [{"ARN":"arn:aws:iam::000000000001:role/demo"}],
+      "userIdentity": {"principalId":"demo-analyst"},
+      "requestParameters": {"description":"omit-this-value"}
+    },
+    {
+      "eventID": "630d4055-3dfa-4c51-987e-0de16d6577ea",
+      "eventTime": "2026-01-07T12:00:00Z",
+      "recipientAccountId": "000000000001",
+      "awsRegion": "ap-south-1",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "GetRole",
+      "readOnly": true,
+      "resources": [{"ARN":"arn:aws:iam::000000000001:role/demo"}],
+      "userIdentity": {"principalId":"demo-analyst"}
+    }
+  ]
+}
