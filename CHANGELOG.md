@@ -30,3 +30,4 @@
 - Step 18 adds an evidence-backed investigation graph with bounded expansion and scoped SAGE selection summaries.
 - Adds D3 graph navigation, timeline playback, search, node filters, relationship list and a selection summary.
 - Step 19 adds inventory reconciliation and heartbeat monitoring with device risk, alert history and dashboard totals.
+- Adds device filters, approved JSON import, per-device heartbeat history and linked application lists.

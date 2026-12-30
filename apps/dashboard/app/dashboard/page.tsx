@@ -213,8 +213,8 @@ export default function Centre() {
             <div className="label">
               {data.name} ·{" "}
               {data.stored
-                ? "Stored events, cases and scores · Endpoint totals synthetic"
-                : "Synthetic preview · Cases and SLA from workspace"}
+                ? "Workspace events, cases, scores and inventory"
+                : "Synthetic preview · Cases, SLA and inventory from workspace"}
             </div>
             <div className="toolbar">
               <h1>Command Centre</h1>
@@ -248,6 +248,7 @@ export default function Centre() {
               <Link href="/cases">Investigations →</Link>
               <Link href="/evaluation">Model evaluation →</Link>
               <Link href="/behavior">Behaviour profiles →</Link>
+              <Link href="/endpoints">Endpoint inventory →</Link>
               <Sage />
             </nav>
             <div className="widgets">

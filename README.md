@@ -159,3 +159,5 @@ Choose Investigation graph inside a case. Select an account or device to expand 
 ### Endpoint inventory
 
 Apply migration 011. Owners may import approved observations in the active organization. Use a dedicated workspace for demonstrations. The API processes inventory before heartbeats. Open [the endpoint reference](docs/api.md) for the JSON format. Run detection over the relevant authorized interval to record missed heartbeats. Recovery changes the current state while preserving prior alerts.
+
+In Endpoint inventory, owners can select a JSON file up to 1 MiB and submit it with Import JSON. The screen fills in the active organization if omitted and rejects files naming another workspace. Refresh to recalculate states, filter by application, platform or owner, and select a row for history.

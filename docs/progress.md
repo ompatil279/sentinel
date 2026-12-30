@@ -114,7 +114,7 @@ Step 18 UI verified at 548bb8fb00152067190f06f8dc399ccf0a0d7025.
 
 ## Step 19 receipt
 
-29 Python tests passed with Ruff and mypy. A 12-minute silence followed by replay and recovery produced one heartbeat alert, one device, two heartbeat observations and two inventory revisions. Verified conflicts, late updates and dashboard totals. UI pending.
+29 Python tests passed with Ruff and mypy. A 12-minute silence followed by replay and recovery produced one heartbeat alert, one device, two heartbeat observations and two inventory revisions. Verified conflicts, late updates and dashboard totals. API verified at b7503b3f001902caaffc3500bfba273b31106fd7. All 20 browser tests, lint, types and build passed. Inspected [desktop](screenshots/endpoints-1440.png) and [phone](screenshots/endpoints-390.png). Detection runs on demand. Next Step 20.
 
 ## Guide sequence
 
@@ -136,7 +136,7 @@ Step 18 UI verified at 548bb8fb00152067190f06f8dc399ccf0a0d7025.
 - [x] 16 · Behaviour analytics
 - [x] 17 · AI security assistant
 - [x] 18 · Investigation graph
-- [ ] 19 · Endpoint monitoring
+- [x] 19 · Endpoint monitoring
 - [ ] 20 · Cloud security monitoring
 - [ ] 21 · Simulation laboratory
 - [ ] 22 · Compliance dashboard

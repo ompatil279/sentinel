@@ -1,0 +1,119 @@
+.inventory {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.inventory .label,
+.inventory svg {
+  color: var(--cyan);
+}
+.fleetHeader,
+.fleetTools,
+.inventory button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fleetHeader,
+.fleetTools {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.fleetCounts,
+.fleetGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 22px 0;
+}
+.fleetCounts button {
+  justify-content: space-between;
+  padding: 18px;
+}
+.fleetCounts strong {
+  font-size: 25px;
+}
+.inventory button[aria-pressed="true"] {
+  background: var(--hover);
+  border-color: var(--cyan);
+}
+.fleetTools input {
+  padding: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  max-width: 100%;
+  color: var(--foreground);
+  width: 325px;
+  display: block;
+}
+.fleetTools summary {
+  color: var(--cyan);
+  padding: 10px 0;
+  cursor: pointer;
+}
+.fleetTools details {
+  max-width: 100%;
+}
+.fleetTools input[type="file"] {
+  margin: 10px 0;
+}
+.fleetGrid {
+  grid-template-columns: 1.3fr 1fr;
+  align-items: start;
+}
+.fleetGrid section {
+  margin: 0;
+  padding: 22px;
+  min-width: 0;
+}
+.fleetGrid h2 {
+  font-size: 19px;
+  margin: 5px 0 16px;
+}
+.fleetGrid h3 {
+  margin: 22px 0 10px;
+}
+.fleetGrid .fleetRow {
+  width: 100%;
+  text-align: left;
+  margin-top: 10px;
+  padding: 14px;
+  font-weight: 400;
+}
+.fleetRow span:last-child {
+  margin-left: auto;
+  text-align: right;
+}
+.fleetGrid small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+  font-size: 12px;
+}
+.fleetGrid p {
+  margin: 8px 0;
+  font-size: 13px;
+}
+@media (max-width: 810px) {
+  .fleetGrid {
+    grid-template-columns: 1fr;
+  }
+  .fleetCounts {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .fleetCounts button,
+  .fleetGrid section {
+    padding: 12px;
+  }
+  .fleetHeader h1 {
+    font-size: 26px;
+  }
+  .fleetRow svg {
+    display: none;
+  }
+  .fleetTools input {
+    width: 100%;
+  }
+}
