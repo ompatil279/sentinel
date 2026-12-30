@@ -135,3 +135,5 @@ ml/.venv/bin/python ml/train.py
 ```
 
 The final command regenerates services/api-gateway/gateway/evaluation.json. The benchmark stores aggregate metrics only. Review [the evaluation protocol](docs/model-evaluation.md) before comparing scores.
+
+Open Model evaluation from the Command Centre. Change the metric to reorder the comparison, select a model to view its threshold and confusion counts, and expand Method and software versions to inspect the run.

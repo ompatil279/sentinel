@@ -90,7 +90,7 @@ Step 14 UI verified at e04d6999947027c7146cb726d32f5df488df23ce.
 
 ## Step 15 receipt
 
-Trained five CPU models and reran training on synthetic sessions. Three ML and 25 gateway tests passed, including feature exclusion, split boundaries, metric arithmetic and rules-only fallback. Ruff and mypy passed. [Protocol](model-evaluation.md). Evaluation UI pending.
+Trained five CPU models and reran training on synthetic sessions. Three ML and 25 gateway tests passed, including feature exclusion, split boundaries, metric arithmetic and rules-only fallback. Ruff and mypy passed. [Protocol](model-evaluation.md). API verified at b20f5b8c8d8507ad35ca31f2032afad8007bbb5d. All 18 browser tests, lint, types and production build passed. Verified keyboard model selection, ranking, versions, loading, missing report and retry on [desktop](screenshots/evaluation-1440.png) and [mobile](screenshots/evaluation-390.png). Synthetic evaluation only. Next Step 16.
 
 ## Guide sequence
 
@@ -108,7 +108,7 @@ Trained five CPU models and reran training on synthetic sessions. Three ML and 2
 - [x] 12 · Defensive detection engine
 - [x] 13 · Risk scoring system
 - [x] 14 · Incident management
-- [ ] 15 · Machine learning integration
+- [x] 15 · Machine learning integration
 - [ ] 16 · Behaviour analytics
 - [ ] 17 · AI security assistant
 - [ ] 18 · Investigation graph

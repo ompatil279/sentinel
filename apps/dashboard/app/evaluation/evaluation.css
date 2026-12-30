@@ -1,0 +1,143 @@
+.bench {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.bench h1 {
+  margin: 8px 0;
+}
+.bench h2,
+.bench .label,
+.bench .controls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.bench h2 {
+  font-size: 19px;
+}
+.bench .label,
+.bench svg {
+  color: var(--cyan);
+}
+.bench .models,
+.bench .splits,
+.bench .outcomes {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0;
+  grid-template-columns: 1.6fr 1fr;
+}
+.bench .splits {
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 30px;
+  font-size: 13px;
+}
+.bench section {
+  margin: 0;
+  padding: 24px;
+  border-radius: 15px;
+  min-width: 0;
+}
+.bench .splits strong {
+  display: block;
+  font-size: 29px;
+  margin: 4px 0;
+}
+.bench .splits section:nth-child(3) {
+  background: linear-gradient(115deg, #00d4ff16, transparent), var(--card);
+  border-color: var(--cyan);
+}
+.bench .controls {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.bench select {
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 12px;
+  max-width: 100%;
+}
+.bench .hint {
+  margin: 12px 0 22px;
+  font-size: 13px;
+}
+.bench .score {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  width: 100%;
+  gap: 10px;
+  margin: 9px 0;
+  padding: 12px 15px;
+  background: var(--background);
+  text-align: left;
+}
+.bench .score[aria-pressed="true"],
+.bench .score:hover {
+  border-color: var(--cyan);
+  background: var(--hover);
+}
+.bench .bar {
+  grid-column: span 2;
+  background: var(--line);
+  height: 6px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.bench .bar span {
+  display: block;
+  height: 100%;
+  background: #8b75ef;
+  border-radius: 8px;
+}
+.bench .score[aria-pressed="true"] .bar span {
+  background: var(--cyan);
+}
+.bench .label + h2 {
+  margin: 10px 0 3px;
+}
+.bench dl {
+  margin: 18px 0;
+}
+.bench dl div {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}
+.bench dd,
+.bench b {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.bench .outcomes {
+  grid-template-columns: repeat(2, 1fr);
+  font-size: 12px;
+  margin-bottom: 0;
+}
+.bench b {
+  display: block;
+  font-size: 17px;
+}
+.bench summary {
+  cursor: pointer;
+  color: var(--foreground);
+  padding: 12px 0;
+}
+.bench details p {
+  margin-bottom: 10px;
+  line-height: 1.6;
+}
+@media (max-width: 840px) {
+  .bench .models {
+    grid-template-columns: 1fr;
+  }
+  .bench .splits {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .bench section {
+    padding: 16px;
+  }
+}

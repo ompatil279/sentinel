@@ -239,12 +239,14 @@ export default function Centre() {
                 </button>
               </div>
             </div>
-            <Link className="inline-block underline mb-5" href="/risk">
-              Explore risk factors →
-            </Link>
-            <Link className="inline-block underline mb-5 ml-4" href="/cases">
-              Investigations →
-            </Link>
+            <nav
+              aria-label="Workspace tools"
+              className="flex flex-wrap gap-4 mb-5 text-sm"
+            >
+              <Link href="/risk">Explore risk factors →</Link>
+              <Link href="/cases">Investigations →</Link>
+              <Link href="/evaluation">Model evaluation →</Link>
+            </nav>
             <div className="widgets">
               {data.widgets.map((key) => {
                 const Icon = icons[key];
