@@ -103,3 +103,11 @@ The Pune rule flags sign-ins from 22:00 through 05:59 India time when the office
 ### Model evaluation
 
 GET /api/dashboard/evaluation requires an authenticated summary reader. It returns a validated aggregate synthetic benchmark or null for absent, malformed or inconsistent reports. No user telemetry is included. Detection continues to use rules even when the benchmark is unavailable.
+
+### Behaviour profiles
+
+Investigators can GET /api/dashboard/behavior with kind identity or device, exact external name and optional event UUID. The default anchor is the latest matching observation. The baseline includes up to 2,000 records from the previous 30 days in the same stream with strictly earlier occurrence and receipt no later than the anchor's receipt. The 50 most recent prior events support navigation. Concurrent ingestion in the same transaction can share a receipt timestamp. Incident links and feedback are current annotations outside the baseline.
+
+Hours use Asia/Kolkata. Fewer than five observations suppress deviations. A time is unusual if no observed hour is within one hour on the 24-hour clock. Other signals include an unfamiliar device or application, a fifth sign-in within one hour and a transfer exceeding three times the median prior volume. Drift compares the share of observations outside 06:00–22:00 across the newest and oldest equal halves of the baseline, in percentage points. It requires at least five records per half.
+
+POST /api/dashboard/behavior/feedback with kind, event_id and verdict expected or unexpected. The authenticated investigator's verdict is audited and scoped to the user, event, organization and profile kind. Feedback does not change past assessments.

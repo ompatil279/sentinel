@@ -23,3 +23,4 @@
 - Adds the investigation queue, event timeline, assignment and access history screens. The dashboard uses actual case and deadline totals.
 - Step 15 adds an isolated five-model CPU benchmark, chronological validation, a shared holdout and a read-only evaluation endpoint.
 - Adds a responsive synthetic evaluation view with metric sorting, model selection, software versions and rules-only fallback.
+- Step 16 builds identity and device baselines with hour distributions, device and app history, sign-in rates, transfers, drift, feedback and case references.

@@ -137,3 +137,7 @@ ml/.venv/bin/python ml/train.py
 The final command regenerates services/api-gateway/gateway/evaluation.json. The benchmark stores aggregate metrics only. Review [the evaluation protocol](docs/model-evaluation.md) before comparing scores.
 
 Open Model evaluation from the Command Centre. Change the metric to reorder the comparison, select a model to view its threshold and confusion counts, and expand Method and software versions to inspect the run.
+
+### Behaviour analytics
+
+Apply migration 009. Ingest the small simulation chronologically. Look up Employee-024 or LAPTOP-104. Compare the Pune sign-ins at 09:04 and 23:47 IST on 7 January 2026. The [profile API](docs/api.md) explains time and sample limits.

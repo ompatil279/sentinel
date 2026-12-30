@@ -92,6 +92,12 @@ Step 14 UI verified at e04d6999947027c7146cb726d32f5df488df23ce.
 
 Trained five CPU models and reran training on synthetic sessions. Three ML and 25 gateway tests passed, including feature exclusion, split boundaries, metric arithmetic and rules-only fallback. Ruff and mypy passed. [Protocol](model-evaluation.md). API verified at b20f5b8c8d8507ad35ca31f2032afad8007bbb5d. All 18 browser tests, lint, types and production build passed. Verified keyboard model selection, ranking, versions, loading, missing report and retry on [desktop](screenshots/evaluation-1440.png) and [mobile](screenshots/evaluation-390.png). Synthetic evaluation only. Next Step 16.
 
+Step 15 UI verified at 071d8aa975e822f027d827e27780e261382ca842.
+
+## Step 16 receipt
+
+26 Python tests passed with lint and types. Seed 42 Pune sign-in at 09:04 has 24 prior events and no deviation. The 23:47 sign-in has 27 prior events and falls outside observed hours. Verified cold start, device lookup, feedback and unchanged baselines after later and backfilled events. UI pending.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup

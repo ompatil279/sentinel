@@ -530,3 +530,86 @@ def test_evaluation_fallback(
                 "provenance": "authorized",
             },
         ).json() == {"findings": [], "created": []}
+
+
+def test_pune_profile(owner: tuple[TestClient, dict[str, str]]) -> None:
+    from datetime import timedelta
+    from uuid import UUID
+
+    from gateway.register import register
+    from gateway.sim import history, inventory, key
+
+    c, _ = owner
+    org = UUID(c.get("/api/auth/me").json()["active"])
+    register(org, "small")
+    rows = [
+        e
+        for e, _ in history("small", 42, inventory("small"))
+        if e.identity_id == key("user24")
+    ]
+    root = "/api/dashboard/"
+    url = root + "behavior"
+
+    def get(index: int) -> dict[str, object]:
+        result = c.get(
+            url,
+            params={
+                "kind": "identity",
+                "name": "Employee-024",
+                "event": str(rows[index].event_id),
+            },
+        )
+        assert result.status_code == 200
+        return dict(result.json()["baseline"])
+
+    def add(data: list[dict[str, object]]) -> None:
+        assert not c.post(
+            root + "ingest", json={"organization": str(org), "records": data}
+        ).json()["rejected"]
+
+    add([e.model_dump(mode="json") for e in rows[:-3]])
+    assert get(0)["cold"] and not get(0)["deviations"]
+    normal = get(-4)
+    assert normal["sample"] == 24 and normal["drift"] == 0 and not normal["deviations"]
+    add([e.model_dump(mode="json") for e in rows[-3:]])
+    assert get(-4) == normal
+    late = get(-1)
+    assert late["sample"] == 27 and late["deviations"] == ["Outside observed hours"]
+    assert late["transfers"] == 5 and late["sign_ins"] == 8 and late["apps"]
+    add(
+        [
+            {
+                **rows[0].model_dump(mode="json"),
+                "event_id": str(uuid4()),
+                "occurred_at": (
+                    rows[-1].occurred_at - timedelta(minutes=1)
+                ).isoformat(),
+            }
+        ]
+    )
+    assert get(-1) == late
+    device = c.get(url, params={"kind": "device", "name": "LAPTOP-104"}).json()
+    assert device["baseline"]["deviations"] == ["Outside observed hours"]
+    feedback = {
+        "event_id": str(rows[-1].event_id),
+        "verdict": "unexpected",
+        "kind": "identity",
+    }
+    assert c.post(url + "/feedback", json=feedback).status_code == 200
+    assert (
+        c.get(url, params={"kind": "identity", "name": "Employee-024"}).json()[
+            "feedback"
+        ]
+        == "unexpected"
+    )
+    assert (
+        c.post(url + "/feedback", json={**feedback, "verdict": "expected"}).status_code
+        == 200
+    )
+    assert (
+        c.post(
+            url + "/feedback", json={**feedback, "event_id": str(uuid4())}
+        ).status_code
+        == 404
+    )
+    assert get(-1) == late
