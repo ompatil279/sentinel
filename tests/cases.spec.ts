@@ -99,6 +99,34 @@ print(json.dumps({"ingest":{"organization":str(org),"records":[e.model_dump(mode
     await page.getByText("Reopen case").click();
     await expect(page.getByText("reopen", { exact: true })).toBeVisible();
     await expect(page.getByText("Cases · 1")).toBeVisible();
+    const launch = page.getByRole("button", { name: "Ask SAGE" });
+    await launch.click();
+    const panel = page.getByRole("dialog", { name: "SAGE assistant" });
+    await expect(panel.getByText(/Choose a question/)).toBeVisible();
+    if (width === 1440) {
+      await panel.getByLabel("Panel width").press("ArrowRight");
+      await expect(panel).toHaveCSS("width", "476px");
+    }
+    await panel.getByText("Summarize this case").click();
+    await expect(
+      panel.getByText(/This case links 1 distinct event\./),
+    ).toBeVisible();
+    await panel.locator(".cite").press("Enter");
+    await expect(panel.getByText(/sign_in · S1/)).toBeVisible();
+    await page.screenshot({ path: "test-results/sage-" + width + ".png" });
+    await panel.getByLabel("Helpful answer", { exact: true }).click();
+    await expect(
+      panel.getByLabel("Helpful answer", { exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await panel.getByLabel("Answer language").selectOption("mr");
+    await panel.getByLabel("Ask a question").fill("unsupported");
+    await panel.getByLabel("Ask a question").press("Enter");
+    await expect(panel.getByText(/पुरेसा पुरावा/)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await launch.click();
+    await expect(panel.locator("article")).toHaveCount(2);
+    await panel.getByLabel("Close SAGE").click();
     await page.getByText("Identity profile").click();
     await expect(page.getByText("Outside observed hours")).toBeVisible();
     await expect(page.getByText(/27 prior events/)).toBeVisible();

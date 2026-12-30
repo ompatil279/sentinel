@@ -102,7 +102,7 @@ Step 16 UI verified at f9cc4062134b0df34f8f365f9aa38837ed37fdc3.
 
 ## Step 17 receipt
 
-27 Python tests passed twice, plus Ruff and mypy. All six expected synthetic citations matched across critical cases, weekly trends, posture changes and a case summary. Checked unsupported requests, misleading payloads, missing evidence, per-user isolation, revocation and deterministic fallback. Ollama routing was simulated. Live model unverified. Sidebar pending.
+27 Python tests passed twice, plus Ruff and mypy. All six expected synthetic citations matched across critical cases, weekly trends, posture changes and a case summary. Checked unsupported requests, misleading payloads, missing evidence, per-user isolation, revocation and deterministic fallback. Ollama routing was simulated. Live model unverified. API verified at 146dd0b15432467e9a4dbdbf7652bfd51126b71d. 18 browser tests passed. After wording and layout corrections the 27 gateway tests, both sidebar checks, lint, types and production build passed. [Desktop](screenshots/sage-1440.png) · [Mobile](screenshots/sage-390.png). Next Step 18.
 
 ## Guide sequence
 
@@ -122,7 +122,7 @@ Step 16 UI verified at f9cc4062134b0df34f8f365f9aa38837ed37fdc3.
 - [x] 14 · Incident management
 - [x] 15 · Machine learning integration
 - [x] 16 · Behaviour analytics
-- [ ] 17 · AI security assistant
+- [x] 17 · AI security assistant
 - [ ] 18 · Investigation graph
 - [ ] 19 · Endpoint monitoring
 - [ ] 20 · Cloud security monitoring

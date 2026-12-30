@@ -26,3 +26,4 @@
 - Step 16 builds identity and device baselines with hour distributions, device and app history, sign-in rates, transfers, drift, feedback and case references.
 - Adds hourly activity charts, event comparison, review feedback and two-way navigation between profiles and cases.
 - Step 17 adds SAGE with scoped summaries, citation checks, feedback, three languages and optional loopback topic routing.
+- Adds the SAGE sidebar, case summaries, evidence previews and answer feedback on desktop and mobile.

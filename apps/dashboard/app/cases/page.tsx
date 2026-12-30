@@ -1,4 +1,5 @@
 "use client";
+import Sage from "../sage";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button, Navigation } from "@sentinel/ui";
@@ -214,6 +215,7 @@ export default function Cases() {
               <section key={item.id}>
                 <div className="label">{item.status}</div>
                 <h2>{item.title}</h2>
+                <Sage caseId={item.id} />
                 <p>
                   <Clock3 size={16} /> <Deadline item={item} /> ·{" "}
                   {time(item.due_at)}

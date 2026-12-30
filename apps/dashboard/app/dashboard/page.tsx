@@ -1,4 +1,5 @@
 "use client";
+import Sage from "../sage";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
@@ -247,6 +248,7 @@ export default function Centre() {
               <Link href="/cases">Investigations →</Link>
               <Link href="/evaluation">Model evaluation →</Link>
               <Link href="/behavior">Behaviour profiles →</Link>
+              <Sage />
             </nav>
             <div className="widgets">
               {data.widgets.map((key) => {

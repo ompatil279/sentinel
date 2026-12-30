@@ -26,10 +26,10 @@ TOPICS = {
 MESSAGES = {
     "en": {
         "missing": "I don't have enough supporting evidence for this question.",
-        "critical": "{n} cases opened in the last 24 hours have severity 5 evidence.",
+        "critical": "Cases opened in the last 24 hours with severity 5 evidence · {n}",
         "weekly": "The last 7 days recorded {n} events, compared with {before} in the preceding 7 days.",
         "posture": "Posture moved from {before} to {n} out of 100 over 24 hours. Higher is healthier.",
-        "case": "This case links {n} distinct events. The highest recorded severity is {peak} of 5.",
+        "case": "This case links {n} distinct event{suffix}. The highest recorded severity is {peak} of 5.",
     },
     "hi": {
         "missing": "इस प्रश्न के लिए पर्याप्त प्रमाण उपलब्ध नहीं हैं।",
@@ -152,7 +152,9 @@ def ask(request: Request, body: Question) -> Row:
         topic, mode = ("case", "Offline") if body.case_id else classify(body.question)
         facts, refs = retrieve(db, topic, body.case_id, datetime.now(UTC))
         refs = validated(db, refs)
-        answer = MESSAGES[body.locale][topic if refs else "missing"].format(**facts)
+        answer = MESSAGES[body.locale][topic if refs else "missing"].format(
+            suffix="" if facts.get("n") == 1 else "s", **facts
+        )
         item = db.execute(
             """INSERT INTO sage_history(org_id,user_id,topic,locale,mode,answer,citations)
    VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id,created_at,topic,locale,mode,answer,citations,helpful""",

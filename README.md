@@ -147,3 +147,5 @@ Open Behaviour profiles from the Command Centre or choose Identity profile in an
 ### SAGE investigation summaries
 
 Apply migration 010. Investigators can ask about critical cases opened in 24 hours, weekly event counts and daily posture changes, or summarize a selected case. English, Hindi and Marathi answers work offline. To opt into local topic classification set SAGE_OLLAMA_MODEL to the name of a model already installed in Ollama on the gateway host. Leave it unset for deterministic routing. No model is downloaded or invoked by default.
+
+Use Ask SAGE on the Command Centre or open a case and choose Summarize this case. Select a language, inspect an event ID to see its timestamp and severity, and mark an answer helpful or unhelpful. The desktop width control supports arrow keys. Escape closes the panel.
