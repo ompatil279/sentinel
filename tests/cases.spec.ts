@@ -27,7 +27,7 @@ with connect() as db:
  org=db.execute("SELECT org_id FROM memberships JOIN users ON user_id=users.id WHERE email=%s",(data["email"],)).fetchone()["org_id"]
 register(org,"small")
 event=next(e for e,label in history("small",42,inventory("small")) if label=="after_hours")
-print(json.dumps({"ingest":{"organization":str(org),"records":[event.model_dump(mode="json")]},"detection":{"provenance":"synthetic","run_id":str(event.run_id),"start":event.occurred_at.isoformat(),"end":(event.occurred_at+timedelta(minutes=1)).isoformat()}}))
+print(json.dumps({"ingest":{"organization":str(org),"records":[e.model_dump(mode="json") for e,_ in history("small",42,inventory("small")) if e.identity_id==event.identity_id]},"detection":{"provenance":"synthetic","run_id":str(event.run_id),"start":event.occurred_at.isoformat(),"end":(event.occurred_at+timedelta(minutes=1)).isoformat()}}))
 `,
         ],
         {
@@ -99,7 +99,56 @@ print(json.dumps({"ingest":{"organization":str(org),"records":[event.model_dump(
     await page.getByText("Reopen case").click();
     await expect(page.getByText("reopen", { exact: true })).toBeVisible();
     await expect(page.getByText("Cases · 1")).toBeVisible();
+    await page.getByText("Identity profile").click();
+    await expect(page.getByText("Outside observed hours")).toBeVisible();
+    await expect(page.getByText(/27 prior events/)).toBeVisible();
+    await page
+      .getByRole("button", { name: "unexpected", exact: true })
+      .press("Enter");
+    await expect(page.getByText("Review saved.")).toBeVisible();
+    expect(
+      await page
+        .locator(".hist small")
+        .evaluateAll((nodes) =>
+          nodes.every((n) => n.getBoundingClientRect().height < 20),
+        ),
+    ).toBe(true);
+    await page.screenshot({
+      path: "test-results/behavior-" + width + ".png",
+      fullPage: true,
+    });
+    await page.getByRole("button", { name: "LAPTOP-104" }).click();
+    await expect(
+      page.getByRole("heading", { name: "LAPTOP-104" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Employee-024" }).click();
+    await expect(page.getByText(/27 prior events/)).toBeVisible();
+    const picker = page.getByLabel("Review observation");
+    await picker.selectOption({ index: 4 });
+    await expect(page.getByText("Within observed pattern")).toBeVisible();
+    await picker.selectOption({ index: 0 });
+    await expect(
+      page.getByRole("button", { name: "unexpected", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("link", { name: /Employee-024/ }).click();
+    await expect(page.getByText("Event timeline")).toBeVisible();
     await page.getByText("Dashboard", { exact: true }).click();
     await expect(page.locator(".Incidents b")).toHaveText("1");
     await expect(page.locator(".SLA b")).toHaveText("100%");
+    await page.getByText("Behaviour profiles →").click();
+    await page.getByLabel("External ID").fill("nonexistent");
+    await page.getByText("Find", { exact: true }).click();
+    await expect(page.getByText("No matching observations.")).toBeVisible();
+    await page.route(
+      "**/api/dashboard/behavior?*",
+      (route) => route.fulfill({ status: 503 }),
+      { times: 1 },
+    );
+    await page.getByLabel("External ID").fill("Employee-024");
+    await page.getByLabel("External ID").press("Enter");
+    await expect(
+      page.getByText("Profile unavailable. Try again."),
+    ).toBeVisible();
+    await page.getByLabel("External ID").press("Enter");
+    await expect(page.getByText("Outside observed hours")).toBeVisible();
   });

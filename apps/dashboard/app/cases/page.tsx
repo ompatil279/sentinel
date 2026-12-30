@@ -108,8 +108,13 @@ export default function Cases() {
     window.addEventListener("pageshow", restore);
     api("")
       .then((r) => r.json())
-      .then((data) => {
+      .then(async (data: Queue) => {
         if (active) set(data);
+        const id = new URLSearchParams(location.search).get("case");
+        if (id && data.cases.some((c) => c.id === id)) {
+          const chosen = await (await api("/" + id)).json();
+          if (active) open(chosen);
+        }
       })
       .catch((e) => {
         if (active) warn(e.message);
@@ -255,6 +260,21 @@ export default function Cases() {
                         .join(" · ")}
                     </p>
                     <small>Event {t.event_id}</small>
+                    {t.identity && (
+                      <Link
+                        className="underline"
+                        href={{
+                          pathname: "/behavior",
+                          query: {
+                            kind: "identity",
+                            name: t.identity,
+                            event: t.event_id,
+                          },
+                        }}
+                      >
+                        Identity profile
+                      </Link>
+                    )}
                   </div>
                 ))}
                 <h3>

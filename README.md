@@ -141,3 +141,5 @@ Open Model evaluation from the Command Centre. Change the metric to reorder the 
 ### Behaviour analytics
 
 Apply migration 009. Ingest the small simulation chronologically. Look up Employee-024 or LAPTOP-104. Compare the Pune sign-ins at 09:04 and 23:47 IST on 7 January 2026. The [profile API](docs/api.md) explains time and sample limits.
+
+Open Behaviour profiles from the Command Centre or choose Identity profile in an investigation timeline. Select an earlier observation, switch between employee and device, or record expected or unexpected activity. Linked cases open directly in Investigations.

@@ -246,6 +246,7 @@ export default function Centre() {
               <Link href="/risk">Explore risk factors →</Link>
               <Link href="/cases">Investigations →</Link>
               <Link href="/evaluation">Model evaluation →</Link>
+              <Link href="/behavior">Behaviour profiles →</Link>
             </nav>
             <div className="widgets">
               {data.widgets.map((key) => {
