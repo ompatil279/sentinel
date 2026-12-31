@@ -1193,3 +1193,91 @@ def test_reports(owner: tuple[TestClient, dict[str, str]], tmp_path: Path) -> No
     assert lab.get(link + "/pdf").status_code == 404
     assert lab.post("/api/dashboard/lab", json={"action": "reset"}).status_code == 200
     assert lab.get(url + "/" + export["id"] + "/pdf").status_code == 404
+
+
+def test_workflows(owner: tuple[TestClient, dict[str, str]]) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+    from uuid import UUID
+
+    from gateway.events import tenant
+
+    a, credentials = owner
+    url = "/api/dashboard/workflows"
+    org = a.get(url).json()["organization"]
+    cid = str(uuid4())
+    with connect() as db, tenant(db, UUID(org)):
+        db.execute(
+            "INSERT INTO cases(org_id,id,title) VALUES(%s,%s,'Reconciliation')",
+            (org, cid),
+        )
+    b = client()
+    email = f"{uuid4()}@example.org"
+    token = a.post("/api/auth/invite", json={"email": email, "role": "Analyst"}).json()[
+        "token"
+    ]
+    assert (
+        b.post(
+            "/api/auth/accept",
+            json={
+                "email": email,
+                "password": secrets.token_urlsafe(18),
+                "token": token,
+            },
+        ).status_code
+        == 200
+    )
+    target = b.get(url).json()["me"]
+    second = client()
+    assert second.post("/api/auth/login", json=credentials).status_code == 200
+    for kind in ("assign", "review", "draft", "reject", "cancel", "expiry"):
+        base = {"organization": org, "id": str(uuid4()), "revision": 0}
+        draft = {
+            "case_id": cid,
+            "target": target,
+            "kind": kind if kind in ("assign", "review", "draft") else "review",
+            "note": "Review secret=sample",
+            "action": "preview",
+        }
+        assert a.post(url, json={**base, **draft}).status_code == 200
+        base["revision"] = 1
+        assert a.post(url, json={**base, "action": "submit"}).status_code == 200
+        assert a.post(url, json={**base, "action": "approve"}).status_code == 403
+        if kind == "expiry":
+            with connect() as db:
+                db.execute(
+                    "UPDATE workflows SET expires_at=now() WHERE id=%s", (base["id"],)
+                )
+            assert b.post(url, json={**base, "action": "approve"}).status_code == 409
+            continue
+        if kind in ("reject", "cancel"):
+            assert (b if kind == "reject" else a).post(
+                url, json={**base, "action": kind}
+            ).status_code == 200
+            assert a.post(url, json={**base, "action": "execute"}).status_code == 409
+            continue
+        assert b.post(url, json={**base, "action": "approve"}).status_code == 200
+        assert (
+            a.post(url, json={**base, **draft, "note": "Updated preview"}).json()[
+                "approver"
+            ]
+            is None
+        )
+        assert b.post(url, json={**base, "action": "approve"}).status_code == 409
+        base["revision"] = 2
+        assert a.post(url, json={**base, "action": "execute"}).status_code == 409
+        assert a.post(url, json={**base, "action": "submit"}).status_code == 200
+        assert b.post(url, json={**base, "action": "approve"}).status_code == 200
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [
+                pool.submit(c.post, url, json={**base, "action": "execute"})
+                for c in [a, second]
+            ]
+            results = [f.result().json()["state"] for f in futures]
+        assert results == ["completed", "completed"]
+    state = b.get(url)
+    assert (
+        "sample" not in state.text
+        and sum(i["action"] == "execute" for i in state.json()["history"]) == 3
+    )
+    case = a.get("/api/dashboard/cases/" + cid).json()
+    assert case["case"]["assigned_to"] == target and len(case["history"]) == 3

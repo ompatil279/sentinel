@@ -26,6 +26,7 @@ from .risk import router as risk_router
 from .sage import router as sage_router
 from .search import router as search_router
 from .summary import router as dashboard
+from .workflows import router as workflow_router
 
 load_dotenv()
 app = FastAPI(title="Sentinel AI", version="0.1.0")
@@ -96,3 +97,4 @@ app.include_router(risk_router)
 app.include_router(reports_router)
 app.include_router(evaluation_router)
 app.include_router(detection)
+app.include_router(workflow_router)
