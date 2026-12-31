@@ -197,3 +197,7 @@ Open Approvals from the dashboard. Choose the case, action and recipient, enter 
 Apply migration 017. Dispatch is manual, local and limited to authorized alerts. Configure an environment variable reference such as env:SENTINEL_LOCAL, never the credential itself. Local sinks do not read the secret or send network requests. See [adapter contracts](docs/api.md).
 
 Choose Integrations in the dashboard. Select a source to import a file or choose a delivery adapter to save local test preferences. Process all local queues evaluates enabled channels for the current investigator.
+
+### Feed benchmark
+
+See [replay conditions and measurements](docs/performance.md) before running the million-row benchmark in an empty disposable database.

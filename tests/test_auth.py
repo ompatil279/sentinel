@@ -1421,3 +1421,36 @@ def test_integrations(owner: tuple[TestClient, dict[str, str]]) -> None:
         lab.post(url + "/dispatch", json={"organization": demo["org_id"]}).status_code
         == 403
     )
+
+
+def test_batch_projection(owner: tuple[TestClient, dict[str, str]]) -> None:
+    from uuid import UUID
+
+    from gateway.events import tenant
+    from gateway.ingest import drain
+    from gateway.register import register
+    from gateway.sim import history, inventory
+
+    c, _ = owner
+    org = c.get("/api/auth/me").json()["active"]
+    register(UUID(org), "small")
+    stream = history("small", 42, inventory("small"))
+    batch = [next(stream)[0].model_dump(mode="json") for _ in range(251)]
+    batch[0]["payload"]["token"] = "omit"
+    endpoint = "/api/dashboard/ingest"
+    reply = c.post(
+        endpoint, json={"organization": org, "records": [*batch, batch[0]]}
+    ).json()
+    assert reply["accepted"] == [r["event_id"] for r in batch]
+    assert reply["duplicate"] == [batch[0]["event_id"]]
+    assert drain(UUID(org)) == 250 and drain(UUID(org)) == 1
+    next_row = next(stream)[0].model_dump(mode="json")
+    mixed = [{**next_row, "source_id": str(uuid4())}, next_row]
+    assert c.post(endpoint, json={"organization": org, "records": mixed}).json() == {
+        "accepted": [next_row["event_id"]],
+        "duplicate": [],
+        "rejected": [0],
+    }
+    with connect() as db, tenant(db, UUID(org)):
+        assert db.execute("SELECT count(*) n FROM feed").fetchone() == {"n": 251}
+        assert not db.execute("SELECT 1 FROM events WHERE payload ? 'token'").fetchone()

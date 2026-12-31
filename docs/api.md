@@ -50,7 +50,7 @@ Owner POST /api/dashboard/ingest takes organization and records (1–500 v1 enve
 
 The worker publishes ordered cursor IDs per organization to the durable feed. Retryable projection failures back off for 1, 2, 4 and 8 seconds before the fifth and last attempt. Inspect undelivered event_outbox rows with attempts=5 for intervention. GET /api/dashboard/summary uses stored receipt-time buckets and source freshness when stored=true. Other summary cards still use fixtures.
 
-Connect to /api/dashboard/stream?cursor=0 using a same-origin WebSocket with the signed-in cookie. Messages contain organization and up to 100 redacted events. Reconnect with the last processed cursor_id, never an event timestamp. Access is rechecked each poll.
+Connect to /api/dashboard/stream?cursor=0 using a same-origin WebSocket with the signed-in cookie. Messages contain organization and up to 250 redacted events. Reconnect with the last processed cursor_id, never an event timestamp. Access is rechecked each poll.
 
 The optional load profile publishes a reduced synthetic envelope to sentinel-synthetic-v1. The Go projection accepts only organization, run and event UUIDs, numeric severity, supported category and synthetic provenance. It does not copy payloads. This profile has no public API.
 

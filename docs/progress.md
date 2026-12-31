@@ -140,6 +140,10 @@ Step 23 UI verified at 647ad2f2ea3326bf3fce0187dd643a81e6982b4a. 34 gateway test
 
 Step 24 UI verified at f24c33b73d8e5ebeb8980a8bb0c9b24bf74ecfa9. 35 gateway tests passed with Ruff and mypy. Verified eight paths, quiet hours, deduplication, retry limits, recovery, secret rejection, body redaction and lab dispatch denial. Local payloads only. API verified at 0425cb10365e75966cf8b7db1628f545f469635d. Type checks, lint, production build and two browser tests passed. [Desktop](screenshots/integrations-1440.png) · [Phone](screenshots/integrations-390.png) · [PR draft](pr-25.md). Next Step 26.
 
+## Step 26 receipt
+
+Step 25 UI verified at 65bc53529d5d9d7e07c2649f25f249ef8fd7904a. [Benchmark](performance.md) met the local target at 1,099.6 events per second over 60 seconds, p95 451 ms to WebSocket receipt, no loss or duplicates. 36 gateway tests and three Chromium account journeys passed. Lint and types passed. No dashboard source change. Next Step 27.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup
@@ -167,7 +171,7 @@ Step 24 UI verified at f24c33b73d8e5ebeb8980a8bb0c9b24bf74ecfa9. 35 gateway test
 - [x] 23 · Automated reporting
 - [x] 24 · Approved automation workflows
 - [x] 25 · Notifications and integrations
-- [ ] 26 · Performance optimization
+- [x] 26 · Performance optimization
 - [ ] 27 · Security and privacy review
 - [ ] 28 · Automated testing
 - [ ] 29 · Deployment and monitoring

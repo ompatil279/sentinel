@@ -125,9 +125,15 @@ ${code}`,
         }),
     );
     expect(count).toBe(80);
+    const navigationStart = performance.now();
     await page.getByText("Live events", { exact: true }).click();
     await expect(page.locator(".stats strong").first()).toHaveText("80");
     await expect(page.locator(".feedrow")).toHaveCount(14);
+    console.log(
+      "Live feed navigation to 14 rows (ms)",
+      width,
+      Math.round(performance.now() - navigationStart),
+    );
     await page.screenshot({
       path: "test-results/events-" + width + ".png",
       fullPage: true,

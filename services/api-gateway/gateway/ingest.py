@@ -53,7 +53,7 @@ def clean(payload: dict[str, Any]) -> dict[str, Any]:
     return safe
 
 
-def insert(db: Connection, org: UUID, raw: Any) -> tuple[str, UUID]:
+def validated(org: UUID, raw: Any) -> Event:
     event = Event.model_validate(raw)
     if event.org_id != org and not (
         event.org_id == ORG and event.provenance == "synthetic"
@@ -76,6 +76,11 @@ def insert(db: Connection, org: UUID, raw: Any) -> tuple[str, UUID]:
         raise ValueError
     if event.occurred_at > datetime.now(UTC):
         raise ValueError
+    return event
+
+
+def insert(db: Connection, org: UUID, raw: Any) -> tuple[str, UUID]:
+    event = validated(org, raw)
     row = db.execute(
         """INSERT INTO events(org_id,event_id,source_id,occurred_at,identity_id,asset_id,severity,category,provenance,run_id,payload)
  VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING event_id""",
@@ -117,6 +122,42 @@ def ingest(body: Batch, request: Request) -> dict[str, list[Any]]:
         audit(db, org, s["user_id"], "events.batch")
         db.execute("SET LOCAL ROLE sentinel_telemetry")
         db.execute("SELECT set_config('sentinel.org_id',%s,true)", (str(org),))
+        # A single data-modifying CTE handles valid batches. Invalid references
+        # roll back the savepoint and use the per-record rejection path below.
+        try:
+            batch = []
+            for raw in body.records:
+                event = validated(org, raw)
+                batch.append(
+                    {
+                        **event.model_dump(mode="json", exclude={"payload"}),
+                        "payload": clean(event.payload),
+                    }
+                )
+            with db.transaction():
+                rows = db.execute(
+                    """WITH accepted AS (
+                INSERT INTO events(org_id,event_id,source_id,occurred_at,identity_id,asset_id,severity,category,provenance,run_id,payload)
+                SELECT %s,event_id,source_id,occurred_at,identity_id,asset_id,severity,category,provenance,run_id,payload
+                FROM jsonb_populate_recordset(NULL::events,%s) WITH ORDINALITY AS incoming
+                ORDER BY ordinality ON CONFLICT DO NOTHING RETURNING org_id,event_id,source_id),
+                touched AS (UPDATE sources SET last_seen=now() WHERE org_id=%s AND id IN (SELECT source_id FROM accepted))
+                INSERT INTO event_outbox(org_id,event_id) SELECT org_id,event_id FROM accepted RETURNING event_id""",
+                    (org, Jsonb(batch), org),
+                ).fetchall()
+            added = {str(row["event_id"]) for row in rows}
+            for obj in batch:
+                key = obj["event_id"]
+                out["accepted" if key in added else "duplicate"].append(UUID(key))
+                added.discard(key)
+            return out
+        except (
+            ValueError,
+            errors.ForeignKeyViolation,
+            errors.CheckViolation,
+            OverflowError,
+        ):
+            pass
         for index, raw in enumerate(body.records):
             try:
                 with db.transaction():
@@ -137,9 +178,9 @@ def ingest(body: Batch, request: Request) -> dict[str, list[Any]]:
     return out
 
 
-def project(db: Connection, org: UUID, event: UUID) -> None:
+def project(db: Connection, org: UUID, event: list[UUID]) -> None:
     db.execute(
-        "INSERT INTO feed(org_id,event_id) VALUES (%s,%s) ON CONFLICT DO NOTHING",
+        "INSERT INTO feed(org_id,event_id) SELECT %s,unnest(%s::uuid[]) ON CONFLICT DO NOTHING",
         (org, event),
     )
 
@@ -149,21 +190,23 @@ def drain(org: UUID) -> int:
         db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (str(org),))
         rows = db.execute("""SELECT event_id FROM event_outbox WHERE delivered_at IS NULL AND attempts<5 AND next_attempt<=now()
   ORDER BY created_at,event_id LIMIT 250 FOR UPDATE SKIP LOCKED""").fetchall()
-        for row in rows:
-            params = (org, row["event_id"])
-            try:
-                with db.transaction():
-                    project(db, *params)
-            except (OSError, errors.SerializationFailure, errors.DeadlockDetected):
-                db.execute(
-                    """UPDATE event_outbox SET attempts=attempts+1,next_attempt=now()+interval '1 second'*power(2,attempts) WHERE org_id=%s AND event_id=%s""",
-                    params,
-                )
-            else:
-                db.execute(
-                    "UPDATE event_outbox SET delivered_at=now() WHERE org_id=%s AND event_id=%s",
-                    params,
-                )
+        if not rows:
+            return 0
+        ids = [r["event_id"] for r in rows]
+        try:
+            with db.transaction():
+                project(db, org, ids)
+        except (OSError, errors.SerializationFailure, errors.DeadlockDetected):
+            db.execute(
+                """UPDATE event_outbox SET attempts=attempts+1,next_attempt=now()+interval '1 second'*power(2,attempts)
+            WHERE org_id=%s AND event_id=ANY(%s::uuid[])""",
+                (org, ids),
+            )
+        else:
+            db.execute(
+                "UPDATE event_outbox SET delivered_at=now() WHERE org_id=%s AND event_id=ANY(%s::uuid[])",
+                (org, ids),
+            )
         return len(rows)
 
 
@@ -179,7 +222,7 @@ def read(
         db.execute("SELECT set_config('sentinel.org_id',%s,true)", (str(org),))
         rows = db.execute(
             """SELECT f.cursor_id,e.event_id,e.occurred_at,e.received_at,e.category,e.severity,e.payload,e.asset_id,e.identity_id,e.source_id,e.provenance,a.external_id AS asset,i.external_id AS identity
-   FROM feed f JOIN events e USING(org_id,event_id) LEFT JOIN assets a ON a.org_id=e.org_id AND a.id=e.asset_id LEFT JOIN identities i ON i.org_id=e.org_id AND i.id=e.identity_id WHERE cursor_id>%s ORDER BY cursor_id LIMIT 100""",
+   FROM feed f JOIN events e USING(org_id,event_id) LEFT JOIN assets a ON a.org_id=e.org_id AND a.id=e.asset_id LEFT JOIN identities i ON i.org_id=e.org_id AND i.id=e.identity_id WHERE cursor_id>%s ORDER BY cursor_id LIMIT 250""",
             (cursor,),
         ).fetchall()
         return org, rows
@@ -206,7 +249,7 @@ async def stream(socket: WebSocket, cursor: int = 0) -> None:
                 cursor = rows[-1]["cursor_id"]
             try:
                 await asyncio.wait_for(
-                    socket.receive_text(), timeout=0.05 if rows else 1
+                    socket.receive_text(), timeout=0.005 if rows else 0.25
                 )
             except TimeoutError:
                 pass
