@@ -122,7 +122,7 @@ Step 19 UI verified at 72d548006c4072b202385956073cec6d89749c6c. Cloud API passe
 
 ## Step 21 receipt
 
-Step 20 UI verified at 1d9a102fad7ca7b5510a1e0af13b3e343498a3f3. Lab API passed 31 gateway tests, Ruff and mypy including all 15 replays, pause, isolation, scoped reset, expiry, cleanup, case, offline SAGE and graph. UI pending.
+Step 20 UI verified at 1d9a102fad7ca7b5510a1e0af13b3e343498a3f3. Lab API passed 31 gateway tests, Ruff and mypy including all 15 replays, pause, isolation, scoped reset, expiry, cleanup, case, offline SAGE and graph. API verified at f744b3367c95b19fa5badebe11cf8e264a52e36d. All 24 browser tests passed. Rechecked both lab journeys after label styling, plus build, lint and types. [Desktop](screenshots/lab-1440.png) · [Phone](screenshots/lab-390.png). Playback requires an open tab. Next Step 22.
 
 ## Guide sequence
 
@@ -146,7 +146,7 @@ Step 20 UI verified at 1d9a102fad7ca7b5510a1e0af13b3e343498a3f3. Lab API passed 
 - [x] 18 · Investigation graph
 - [x] 19 · Endpoint monitoring
 - [x] 20 · Cloud security monitoring
-- [ ] 21 · Simulation laboratory
+- [x] 21 · Simulation laboratory
 - [ ] 22 · Compliance dashboard
 - [ ] 23 · Automated reporting
 - [ ] 24 · Approved automation workflows

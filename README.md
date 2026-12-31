@@ -171,3 +171,5 @@ From Dashboard, choose Cloud audit and import the approved JSON (up to 1 MiB). S
 ### NovaTech lab
 
 Apply migration 013 before starting the gateway. Use a signed-out browser profile. The first lab launch creates a temporary Analyst workspace. It accepts only generated scenarios and uses offline SAGE. The visitor session expires in 30 minutes. Each successful new launch removes up to five expired workspaces. See [lab controls](docs/api.md).
+
+Choose **Launch simulation lab** on the home page, then **Open private lab**. Start Pune after-hours access and select Investigate. Open Ask SAGE, summarize the case, check the citation and follow Investigation graph. Keep the lab open during playback. One delivery runs every 1.6 seconds at 1× plus request time. Pause before changing scenarios. Reset removes all runs from your lab.

@@ -63,6 +63,9 @@ export default function Tour() {
               behind it. Explore Sentinel AI with synthetic data from NovaTech
               Industries.
             </p>
+            <Link className="inline-block mb-5 underline" href="/lab">
+              Launch simulation lab →
+            </Link>
             <div className="flex gap-5 items-center">
               <DetailDialog
                 title="After-hours sign-in"

@@ -30,6 +30,9 @@ export async function workspace<T>(path: string, body?: object): Promise<T> {
     init.body = JSON.stringify(body);
   }
   const res = await fetch("/api/dashboard/" + path, init);
+  if (res.status === 401 && path === "lab")
+    throw Error("Lab session ended. Open a new lab.");
+  if (res.status === 429) throw Error("Quota reached. Try again later.");
   if (res.status === 401) location.replace("/account");
   if (!res.ok)
     throw Error(
