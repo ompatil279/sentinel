@@ -177,3 +177,5 @@ Choose **Launch simulation lab** on the home page, then **Open private lab**. St
 ### Internal compliance
 
 Apply migration 014. Owners can register immutable framework versions with distinct control names. Record a new assessment for each review and link evidence already attached to a case. Admins and auditors have read-only register access. The register reports internal observations only. It does not certify compliance or automatically delete data.
+
+Open Internal compliance from Account. Choose Add framework version and enter one control per line. Select a control to record its owner, assessment, evidence validity or exception date and remediation. Filter with a status count and select it again to clear. Audit search accepts action names or actor UUIDs.

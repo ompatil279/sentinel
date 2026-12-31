@@ -1,0 +1,55 @@
+.register h1 {
+  margin: 8px 0 24px;
+}
+.register label {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+.register form {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0;
+  max-width: 420px;
+}
+.register input,
+.register select,
+.register textarea {
+  display: block;
+  color: var(--foreground);
+  background: var(--card);
+  padding: 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  width: 100%;
+  margin-top: 7px;
+  min-width: 0;
+}
+.register summary,
+.register a {
+  color: var(--cyan);
+  padding: 12px 0;
+  cursor: pointer;
+}
+.register details {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+  max-width: 100%;
+}
+.register .review {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.register .fleetCounts button {
+  flex-wrap: wrap;
+}
+.register .fleetRow span:last-child {
+  flex-shrink: 0;
+}
+.register .fleetGrid section {
+  max-height: 750px;
+  overflow: auto;
+}
+.register details p {
+  margin: 10px 0;
+}

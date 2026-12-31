@@ -132,6 +132,9 @@ export default function AccountPage() {
                 Command Centre
               </Link>
               <div>Current role · {active.role}</div>
+              {account.permissions.includes("audit") && (
+                <Link href="/governance">Internal compliance →</Link>
+              )}
               <label>
                 Organization
                 <select

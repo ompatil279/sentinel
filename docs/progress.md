@@ -126,7 +126,7 @@ Step 20 UI verified at 1d9a102fad7ca7b5510a1e0af13b3e343498a3f3. Lab API passed 
 
 ## Step 22 receipt
 
-Step 21 UI verified at 8976e077d46d5473f99c14ca97cf6717d5d5b8b1. 32 gateway tests passed with Ruff and mypy. Five controls reconciled to one covered, two gaps, one exception and one unassessed. Checked held but expired evidence, expired exceptions, overdue review, audit search and auditor write rejection. Retention targets do not purge data. UI pending.
+Step 21 UI verified at 8976e077d46d5473f99c14ca97cf6717d5d5b8b1. 32 gateway tests passed with Ruff and mypy. Five controls reconciled to one covered, two gaps, one exception and one unassessed. Checked held but expired evidence, expired exceptions, overdue review, audit search and auditor write rejection. Retention targets do not purge data. API verified at 44b85c4f135897b1cf2ab54bb9926a08db04e366. Build, types, lint and five targeted account and register browser tests passed. [Desktop](screenshots/governance-1440.png) · [Phone](screenshots/governance-390.png). Next Step 23.
 
 ## Guide sequence
 
@@ -151,7 +151,7 @@ Step 21 UI verified at 8976e077d46d5473f99c14ca97cf6717d5d5b8b1. 32 gateway test
 - [x] 19 · Endpoint monitoring
 - [x] 20 · Cloud security monitoring
 - [x] 21 · Simulation laboratory
-- [ ] 22 · Compliance dashboard
+- [x] 22 · Compliance dashboard
 - [ ] 23 · Automated reporting
 - [ ] 24 · Approved automation workflows
 - [ ] 25 · Notifications and integrations
