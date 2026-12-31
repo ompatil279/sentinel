@@ -191,3 +191,7 @@ Select Reports from the dashboard or lab. Choose a template, optional local date
 Apply migration 016. Use two different investigator accounts in the same organization and an open case. The author previews and submits a proposal. A second investigator approves or rejects the exact revision. The author then executes it. SAGE cannot approve or execute. Review requests and drafts stay inside the workspace.
 
 Open Approvals from the dashboard. Choose the case, action and recipient, enter the reason or draft and save the preview. Submit it, then refresh from the second account to review. After approval the author refreshes and chooses Execute. Expand Audit history to inspect each decision.
+
+### Integrations
+
+Apply migration 017. Dispatch is manual, local and limited to authorized alerts. Configure an environment variable reference such as env:SENTINEL_LOCAL, never the credential itself. Local sinks do not read the secret or send network requests. See [adapter contracts](docs/api.md).

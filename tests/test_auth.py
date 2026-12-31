@@ -1281,3 +1281,143 @@ def test_workflows(owner: tuple[TestClient, dict[str, str]]) -> None:
     )
     case = a.get("/api/dashboard/cases/" + cid).json()
     assert case["case"]["assigned_to"] == target and len(case["history"]) == 3
+
+
+def test_integrations(owner: tuple[TestClient, dict[str, str]]) -> None:
+    import json
+    from unittest.mock import patch
+    from uuid import UUID
+
+    from gateway.events import tenant
+    from gateway.integrations import quiet
+
+    c, _ = owner
+    root = "/api/dashboard/"
+    url = root + "integrations"
+    state = c.get(url).json()
+    org = state["organization"]
+    assert len(state["catalog"]) == 8
+    meta = {"organization": org}
+    assert (
+        quiet(22, 6, 23)
+        and quiet(22, 6, 5)
+        and not quiet(22, 6, 6)
+        and not quiet(2, 2, 2)
+    )
+    csv_text = "device,platform,owner,observed_at,criticality,apps\nLaptop,Unix,Agent,2026-01-01T00:00:00Z,3,Portal|Files"
+    assert (
+        c.post(url + "/csv", json={**meta, "csv_text": csv_text}).json()[
+            "inventory_updates"
+        ]
+        == 1
+    )
+    assert (
+        c.post(url + "/csv", json={**meta, "csv_text": csv_text}).json()[
+            "inventory_updates"
+        ]
+        == 0
+    )
+    log = {
+        "timeUnixNano": "1767225600000000000",
+        "spanId": "e" * 16,
+        "traceId": "f" * 32,
+        "severityNumber": 17,
+        "body": {"stringValue": "omit-999"},
+    }
+    otel = {**meta, "resourceLogs": [{"scopeLogs": [{"logRecords": [log]}]}]}
+    assert c.post(url + "/import", json=otel).json()["accepted"] == 1
+    assert c.post(url + "/import", json=otel).json()["accepted"] == 0
+    with connect() as db, tenant(db, UUID(org)):
+        stored = db.execute("SELECT * FROM events").fetchone()
+        assert stored and stored["severity"] == 4 and not stored["payload"]
+    advisory = {
+        "product": "nodejs",
+        "release": "20.11.0",
+        "reference": "DEMO-2026-0001",
+    }
+    assert (
+        c.post(url + "/import", json={**meta, "items": [advisory]}).json()["accepted"]
+        == 1
+    )
+    event = {**advisory, "secret": "omit-999"}
+    envelope = {
+        "org_id": org,
+        "source_id": str(stored["source_id"]),
+        "event_id": str(uuid4()),
+        "category": "inventory",
+        "provenance": "authorized",
+        "occurred_at": "2026-01-01T00:00:00Z",
+        "received_at": "2026-01-01T00:00:00Z",
+        "payload": event,
+        "severity": 1,
+    }
+    assert c.post(root + "ingest", json={**meta, "records": [envelope]}).json()[
+        "accepted"
+    ]
+    assert c.get(url).json()["advisories"][0]["matches"] == 1
+    admin = json.loads(Path("tests/fixtures/cloudtrail.json").read_text())["Records"][0]
+    assert (
+        c.post(
+            root + "cloud",
+            json={
+                **meta,
+                "account": admin["recipientAccountId"],
+                "alias": "lab",
+                "regions": ["eu-west-1"],
+                "Records": [admin],
+                "unapproved": [admin["eventID"]],
+            },
+        ).json()["accepted"]
+        == 1
+    )
+    assert c.post(
+        root + "detection/run",
+        json={
+            "start": admin["eventTime"],
+            "end": "2026-01-07T12:16:00Z",
+            "provenance": "authorized",
+        },
+    ).json()["created"]
+    for channel in ("Slack", "Teams", "SMTP"):
+        pref = {
+            **meta,
+            "channel": channel,
+            "minimum": 3,
+            "quiet_start": 0,
+            "quiet_end": 0,
+            "enabled": True,
+            "retries": 0 if channel == "SMTP" else 1,
+            "secret_ref": "env:SENTINEL_LOCAL",
+        }
+        assert c.post(url + "/preferences", json=pref).status_code == 200
+        assert (
+            c.post(
+                url + "/preferences", json={**pref, "secret_ref": "omit-999"}
+            ).status_code
+            == 422
+        )
+    with patch("gateway.integrations.local_sink", side_effect=OSError("omit-999")):
+        assert sorted(c.post(url + "/dispatch", json=meta).json()["processed"]) == [
+            "failed",
+            "retry",
+            "retry",
+        ]
+    assert not c.post(url + "/dispatch", json=meta).json()["processed"]
+    with connect() as db:
+        db.execute("UPDATE deliveries SET next_at=now() WHERE org_id=%s", (org,))
+    assert c.post(url + "/dispatch", json=meta).json()["processed"] == [
+        "delivered",
+        "delivered",
+    ]
+    assert not c.post(url + "/dispatch", json=meta).json()["processed"]
+    response = c.get(url)
+    assert len(response.json()["history"]) == 5 and "omit-999" not in response.text
+    from gateway.integrations import local_sink
+
+    assert local_sink("SMTP", uuid4(), 4)["to"].endswith(".invalid")
+    lab = client()
+    demo = lab.post(root + "lab", json={"action": "open"}).json()
+    assert (
+        lab.post(url + "/dispatch", json={"organization": demo["org_id"]}).status_code
+        == 403
+    )

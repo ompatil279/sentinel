@@ -136,6 +136,10 @@ Step 22 UI verified at 709d68402d8c265241866255a233a22bd659393f. 33 gateway test
 
 Step 23 UI verified at 647ad2f2ea3326bf3fce0187dd643a81e6982b4a. 34 gateway tests passed with Ruff and mypy. Tested all three internal effects, self-approval, expiry, edit invalidation, stale decisions, rejection, cancellation and concurrent retries from two author sessions. API verified at 4c755fb4eb71adaa617fe30ed570722e2d4e2525. Build, lint, types and two independent browser journeys passed after correcting the action selector. [Desktop](screenshots/workflows-1440.png) · [Phone](screenshots/workflows-390.png). Queue refresh is manual. Next Step 25.
 
+## Step 25 receipt
+
+Step 24 UI verified at f24c33b73d8e5ebeb8980a8bb0c9b24bf74ecfa9. 35 gateway tests passed with Ruff and mypy. Verified eight paths, quiet hours, deduplication, retry limits, recovery, secret rejection, body redaction and lab dispatch denial. Local payloads only. UI pending.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup

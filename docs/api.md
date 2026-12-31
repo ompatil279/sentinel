@@ -171,3 +171,13 @@ GET /api/dashboard/reports/{id}/pdf or /csv rechecks role, current user, organiz
 GET /api/dashboard/workflows returns active cases, investigators, latest 200 proposals and 500 audit actions. POST with CSRF, organization, client-generated id, revision 0, action preview, case_id, kind (assign, review or draft), target investigator UUID and note. Preview is stored for 30 minutes. Use the returned revision for submit, approve, reject, cancel or execute with organization and id. A new preview for the same id and case increments the revision and discards prior approval.
 
 Only a different investigator may approve or reject. Only the author may edit, submit, cancel or execute. Execution locks membership and case state and writes one result and case history entry per proposal. Retrying a completed execution returns completed without repeating the action. Review requests and draft text appear in the internal queue. No external delivery, report publication or model action occurs.
+
+### Integration catalogue
+
+GET /api/dashboard/integrations lists adapters, preferences, recent delivery attempts and advisory matches. All writes require CSRF and organization UUID. Owners can import approved HTTP envelopes at /api/dashboard/ingest and mapped CloudTrail JSON at /api/dashboard/cloud. Additional POST routes below are relative to /api/dashboard/integrations.
+
+- /csv accepts csv_text with header device,platform,owner,observed_at,criticality,apps. Separate apps with a pipe. Up to 500 observations.
+- /import accepts resourceLogs with scopeLogs and logRecords in OTLP JSON. Require traceId, spanId, timeUnixNano and severityNumber. Only a derived event UUID, time and normalized severity survive. Equal identifiers, time and severity deduplicate. Limit 500 log records.
+- /import also accepts items with product nodejs, release in numeric x.y.z form and reference such as DEMO-2026-0001. Matching counts reflect inventory observations and warrant internal review only.
+- /preferences saves channel Slack, Teams or SMTP, enabled, minimum severity 0–5, quiet_start and quiet_end UTC hours (equal disables quiet hours), retries 0–4 and secret_ref matching env:SENTINEL_ followed by uppercase letters or underscores.
+- /dispatch processes up to 300 due local messages for this investigator. Eligible authorized alerts include existing history. Quiet hours defer attempts. Retries are eligible after 1, 2, 4 or 8 minutes. Delivery means a local payload was stored. Lab writes are blocked. No network destination or credential value is accepted.

@@ -19,6 +19,7 @@ from .evaluation import router as evaluation_router
 from .governance import router as governance_router
 from .graph import router as graph_router
 from .ingest import router as ingestion
+from .integrations import router as integrations_router
 from .lab import router as lab_router
 from .oidc import configure
 from .reports import router as reports_router
@@ -98,3 +99,4 @@ app.include_router(reports_router)
 app.include_router(evaluation_router)
 app.include_router(detection)
 app.include_router(workflow_router)
+app.include_router(integrations_router)

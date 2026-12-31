@@ -41,3 +41,4 @@
 - Adds a private report library with date validation, one-time scheduling, lab access and paired downloads.
 - Step 24 adds reviewed internal case assignments, review requests and report drafts with revision history and single execution.
 - Adds a responsive approval queue, revision filters, recipient selection and per-proposal audit history.
+- Step 25 adds CSV inventory, OTLP JSON and advisory imports plus scoped local Slack, Teams and SMTP delivery history.
