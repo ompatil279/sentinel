@@ -1,0 +1,39 @@
+.connectors .fleetGrid {
+  grid-template-columns: 1fr 1.25fr;
+}
+.connectors .fleetGrid .fleetRow {
+  padding: 10px;
+}
+.connectors .check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.connectors input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--cyan);
+}
+.deliveryFields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.connectors section:last-child {
+  margin-top: 0;
+}
+@media (max-width: 810px) {
+  .connectors .fleetGrid {
+    grid-template-columns: 1fr;
+  }
+}
+.connectors > section:last-child {
+  padding: 20px;
+  max-height: 420px;
+  overflow: auto;
+}
+.connectors > section h2 {
+  font-size: 19px;
+  margin: 0 0 14px;
+}

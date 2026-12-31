@@ -138,7 +138,7 @@ Step 23 UI verified at 647ad2f2ea3326bf3fce0187dd643a81e6982b4a. 34 gateway test
 
 ## Step 25 receipt
 
-Step 24 UI verified at f24c33b73d8e5ebeb8980a8bb0c9b24bf74ecfa9. 35 gateway tests passed with Ruff and mypy. Verified eight paths, quiet hours, deduplication, retry limits, recovery, secret rejection, body redaction and lab dispatch denial. Local payloads only. UI pending.
+Step 24 UI verified at f24c33b73d8e5ebeb8980a8bb0c9b24bf74ecfa9. 35 gateway tests passed with Ruff and mypy. Verified eight paths, quiet hours, deduplication, retry limits, recovery, secret rejection, body redaction and lab dispatch denial. Local payloads only. API verified at 0425cb10365e75966cf8b7db1628f545f469635d. Type checks, lint, production build and two browser tests passed. [Desktop](screenshots/integrations-1440.png) · [Phone](screenshots/integrations-390.png) · [PR draft](pr-25.md). Next Step 26.
 
 ## Guide sequence
 
@@ -166,7 +166,7 @@ Step 24 UI verified at f24c33b73d8e5ebeb8980a8bb0c9b24bf74ecfa9. 35 gateway test
 - [x] 22 · Compliance dashboard
 - [x] 23 · Automated reporting
 - [x] 24 · Approved automation workflows
-- [ ] 25 · Notifications and integrations
+- [x] 25 · Notifications and integrations
 - [ ] 26 · Performance optimization
 - [ ] 27 · Security and privacy review
 - [ ] 28 · Automated testing

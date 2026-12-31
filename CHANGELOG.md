@@ -42,3 +42,4 @@
 - Step 24 adds reviewed internal case assignments, review requests and report drafts with revision history and single execution.
 - Adds a responsive approval queue, revision filters, recipient selection and per-proposal audit history.
 - Step 25 adds CSV inventory, OTLP JSON and advisory imports plus scoped local Slack, Teams and SMTP delivery history.
+- Adds the integration catalogue, approved file selection, quiet hours, local dispatch and delivery history.
