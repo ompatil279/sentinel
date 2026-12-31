@@ -124,6 +124,10 @@ Step 19 UI verified at 72d548006c4072b202385956073cec6d89749c6c. Cloud API passe
 
 Step 20 UI verified at 1d9a102fad7ca7b5510a1e0af13b3e343498a3f3. Lab API passed 31 gateway tests, Ruff and mypy including all 15 replays, pause, isolation, scoped reset, expiry, cleanup, case, offline SAGE and graph. API verified at f744b3367c95b19fa5badebe11cf8e264a52e36d. All 24 browser tests passed. Rechecked both lab journeys after label styling, plus build, lint and types. [Desktop](screenshots/lab-1440.png) · [Phone](screenshots/lab-390.png). Playback requires an open tab. Next Step 22.
 
+## Step 22 receipt
+
+Step 21 UI verified at 8976e077d46d5473f99c14ca97cf6717d5d5b8b1. 32 gateway tests passed with Ruff and mypy. Five controls reconciled to one covered, two gaps, one exception and one unassessed. Checked held but expired evidence, expired exceptions, overdue review, audit search and auditor write rejection. Retention targets do not purge data. UI pending.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup

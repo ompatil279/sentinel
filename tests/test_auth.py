@@ -1015,3 +1015,91 @@ def test_lab(owner: tuple[TestClient, dict[str, str]]) -> None:
             "SELECT 1 FROM organizations WHERE id=%s", (other["org_id"],)
         ).fetchone()
     assert a.get(url).status_code == 200
+
+
+def test_governance(owner: tuple[TestClient, dict[str, str]]) -> None:
+    from datetime import UTC, datetime, timedelta
+    from uuid import UUID
+
+    from gateway.events import tenant
+
+    c, _ = owner
+    url = "/api/dashboard/governance"
+    user = c.get("/api/auth/me").json()
+    org = user["active"]
+    today = datetime.now(UTC).date()
+    past = str(today - timedelta(days=1))
+    future = str(today + timedelta(days=7))
+    with connect() as db, tenant(db, UUID(org)):
+        cid = uuid4()
+        db.execute(
+            "INSERT INTO cases(org_id,id,title) VALUES(%s,%s,'review')", (org, cid)
+        )
+    case = "/api/dashboard/cases/" + str(cid)
+    assert (
+        c.post(case, json={"action": "attach", "text": "Check result"}).status_code
+        == 200
+    )
+    ev = c.get(case).json()["files"][0]["id"]
+    version = {
+        "organization": org,
+        "name": "Internal baseline",
+        "version": 1,
+        "controls": ["Access", "Backup", "Change", "Data", "Events"],
+    }
+    key = c.post(url, json=version).json()["id"]
+    assert c.post(url, json=version).status_code == 409
+    assert c.post(url, json={**version, "version": 2}).status_code == 200
+    assert c.get(url).json()["counts"]["Unassessed"] == 5
+    path = url + "?framework=" + key
+    controls = c.get(path).json()["controls"]
+    item = {
+        "organization": org,
+        "owner_id": user["user"],
+        "review_on": future,
+        "note": "Review secret=hidden",
+        "verdict": "Pass",
+        "evidence_id": ev,
+        "evidence_until": future,
+        "control_id": controls[0]["id"],
+    }
+    assert c.post(url, json={**item, "evidence_id": str(uuid4())}).status_code == 422
+    assert c.post(url, json=item).status_code == 200
+    assert (
+        c.post(
+            url, json={**item, "control_id": controls[1]["id"], "evidence_until": past}
+        ).status_code
+        == 200
+    )
+    for i, until in [(2, past), (3, future)]:
+        assert (
+            c.post(
+                url,
+                json={
+                    **item,
+                    "control_id": controls[i]["id"],
+                    "verdict": "Exception",
+                    "exception_until": until,
+                },
+            ).status_code
+            == 200
+        )
+    state = c.get(path).json()
+    assert state["counts"] == {"Covered": 1, "Gap": 2, "Exception": 1, "Unassessed": 1}
+    assert state["controls"][1]["expired"] and state["controls"][1]["hold"]
+    assert c.post(url, json={**item, "review_on": past}).status_code == 200
+    assert c.get(path).json()["overdue"] == 1
+    assert c.get(path).json()["counts"]["Gap"] == 3
+    retention = {"organization": org, "event_days": 90, "evidence_days": 365}
+    assert c.post(url, json=retention).status_code == 200
+    with connect() as db:
+        db.execute(
+            "UPDATE memberships SET role='Auditor' WHERE org_id=%s AND user_id=%s",
+            (org, user["user"]),
+        )
+    result = c.get(path + "&q=governance.retention")
+    assert result.json()["retention"]["event_days"] == 90
+    assert len(result.json()["audit"]) == 1 and "hidden" not in result.text
+    assert not result.json()["can_edit"]
+    for body in (retention, item, version):
+        assert c.post(url, json=body).status_code == 403

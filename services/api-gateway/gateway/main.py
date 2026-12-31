@@ -16,6 +16,7 @@ from .cloud import router as cloud_router
 from .detection import router as detection
 from .endpoints import router as endpoints_router
 from .evaluation import router as evaluation_router
+from .governance import router as governance_router
 from .graph import router as graph_router
 from .ingest import router as ingestion
 from .lab import router as lab_router
@@ -86,6 +87,7 @@ app.include_router(endpoints_router)
 app.include_router(lab_router)
 app.include_router(cloud_router)
 app.include_router(graph_router)
+app.include_router(governance_router)
 app.include_router(sage_router)
 app.include_router(behavior_router)
 app.include_router(cases_router)
