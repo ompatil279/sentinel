@@ -78,13 +78,15 @@ def session(
     db: Connection, request: HTTPConnection, permission: str = "summary:read"
 ) -> dict[str, Any]:
     row = db.execute(
-        """SELECT s.org_id,s.user_id,m.role,s.digest,EXISTS(SELECT 1 FROM labs l WHERE l.org_id=s.org_id) AS lab FROM sessions s
+        """SELECT s.org_id,s.user_id,m.role,s.digest,s.assured,EXISTS(SELECT 1 FROM labs l WHERE l.org_id=s.org_id) AS lab FROM sessions s
  JOIN memberships m USING(org_id,user_id)
  WHERE digest=%s AND revoked_at IS NULL AND expires_at>now() FOR UPDATE OF s,m""",
         (digest(request.cookies.get(COOKIE, "")),),
     ).fetchone()
     if not row:
         raise HTTPException(401, "Sign in required")
+    if os.getenv("SENTINEL_SSO_ONLY") == "1" and not row["assured"] and not row["lab"]:
+        raise HTTPException(401, "Provider sign-in required")
     if row["lab"] and request.scope.get("method", "GET") != "GET":
         path = request.url.path
         if path not in {
@@ -99,11 +101,13 @@ def session(
     return row
 
 
-def issue(db: Connection, response: Response, user: UUID, org: UUID) -> None:
+def issue(
+    db: Connection, response: Response, user: UUID, org: UUID, *, assured: bool = False
+) -> None:
     token = secrets.token_urlsafe(32)
     db.execute(
-        "INSERT INTO sessions(digest,org_id,user_id,expires_at) VALUES (%s,%s,%s,now()+interval '8 hours')",
-        (digest(token), org, user),
+        "INSERT INTO sessions(digest,org_id,user_id,expires_at,assured) VALUES (%s,%s,%s,now()+interval '8 hours',%s)",
+        (digest(token), org, user, assured),
     )
     response.set_cookie(
         COOKIE, token, max_age=28800, secure=True, httponly=True, samesite="lax"
@@ -129,6 +133,8 @@ def challenge(request: Request, response: Response) -> dict[str, str]:
 
 @router.post("/login")
 def login(body: Credentials, response: Response) -> None:
+    if os.getenv("SENTINEL_SSO_ONLY") == "1":
+        raise HTTPException(403, "Use provisioned SSO accounts")
     with connect() as db:
         user = db.execute(
             """SELECT u.id,password_hash,m.org_id FROM users u JOIN memberships m ON u.id=m.user_id
@@ -170,7 +176,7 @@ def switch(body: Switch, request: Request, response: Response) -> None:
             "UPDATE sessions SET revoked_at=now() WHERE digest=%s", (s["digest"],)
         )
         audit(db, s["org_id"], s["user_id"], "organization.left")
-        issue(db, response, s["user_id"], body.organization)
+        issue(db, response, s["user_id"], body.organization, assured=s["assured"])
 
 
 @router.post("/logout")
@@ -186,6 +192,8 @@ def logout(request: Request, response: Response) -> None:
 
 @router.post("/invite")
 def invite(body: Invitation, request: Request) -> dict[str, str]:
+    if os.getenv("SENTINEL_SSO_ONLY") == "1":
+        raise HTTPException(403, "Use provisioned SSO accounts")
     with connect() as db:
         s = session(db, request, "invite")
         if body.role == "Admin" and s["role"] != "Owner":
@@ -202,6 +210,8 @@ def invite(body: Invitation, request: Request) -> dict[str, str]:
 
 @router.post("/accept")
 def accept(body: Acceptance, response: Response) -> None:
+    if os.getenv("SENTINEL_SSO_ONLY") == "1":
+        raise HTTPException(403, "Use provisioned SSO accounts")
     email = body.email.lower()
     with connect() as db:
         invite = db.execute(

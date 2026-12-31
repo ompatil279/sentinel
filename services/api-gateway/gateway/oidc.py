@@ -38,7 +38,7 @@ def establish(
             status_code=303,
             headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},
         )
-        issue(db, response, user["id"], user["org_id"])
+        issue(db, response, user["id"], user["org_id"], assured=True)
         audit(db, user["org_id"], user["id"], "oidc.assurance_verified")
         return response
 
@@ -51,6 +51,8 @@ def configure(app: FastAPI) -> None:
         return {"enabled": bool(issuer)}
 
     if not issuer:
+        if os.getenv("SENTINEL_SSO_ONLY") == "1":
+            raise RuntimeError("SSO requires a configured issuer")
         return
     acr = os.environ["OIDC_MFA_ACR"]
     secret = os.environ["OIDC_STATE_SECRET"]

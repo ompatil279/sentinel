@@ -1,5 +1,6 @@
 import asyncio
 import os
+from collections.abc import Awaitable, Callable
 from typing import Literal
 
 import psycopg
@@ -31,6 +32,18 @@ from .workflows import router as workflow_router
 
 load_dotenv()
 app = FastAPI(title="Sentinel AI", version="0.1.0")
+
+
+@app.middleware("http")
+async def private_response(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    response = await call_next(request)
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "private, no-store"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 class Health(BaseModel):

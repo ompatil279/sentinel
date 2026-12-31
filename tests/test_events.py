@@ -72,6 +72,11 @@ def test_reused_connection() -> None:
                 "INSERT INTO evidence(org_id,event_id,case_id,hold) VALUES (%s,%s,%s,true)",
                 (a, event, case),
             )
+            db.execute(
+                "INSERT INTO evidence(org_id,event_id,case_id,hold) VALUES(%s,%s,%s,false)",
+                (a, event, case),
+            )
+            assert db.execute("DELETE FROM evidence WHERE NOT hold").rowcount == 1
             with pytest.raises(psycopg.errors.CheckViolation), db.transaction():
                 db.execute("DELETE FROM evidence")
             with pytest.raises(psycopg.errors.InsufficientPrivilege), db.transaction():

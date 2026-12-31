@@ -201,3 +201,7 @@ Choose Integrations in the dashboard. Select a source to import a file or choose
 ### Feed benchmark
 
 See [replay conditions and measurements](docs/performance.md) before running the million-row benchmark in an empty disposable database.
+
+### Access review
+
+Apply migration 018 before restarting the gateway. For provisioned provider accounts set SENTINEL_SSO_ONLY=1 with the OIDC settings above. This invalidates earlier unassured sessions and disables password login and invitations. See [boundaries, checks and residual risks](docs/privacy-review.md).

@@ -144,6 +144,10 @@ Step 24 UI verified at f24c33b73d8e5ebeb8980a8bb0c9b24bf74ecfa9. 35 gateway test
 
 Step 25 UI verified at 65bc53529d5d9d7e07c2649f25f249ef8fd7904a. [Benchmark](performance.md) met the local target at 1,099.6 events per second over 60 seconds, p95 451 ms to WebSocket receipt, no loss or duplicates. 36 gateway tests and three Chromium account journeys passed. Lint and types passed. No dashboard source change. Next Step 27.
 
+## Step 27 receipt
+
+Step 26 verified at ca536329ad5dc1bd8e81bafa5388e8de22646aba. 42 gateway tests passed with Ruff and mypy, including five roles, two tenants, assurance, unheld deletion and evidence hold. [Privacy review](privacy-review.md) lists open operational work. CI changes pending.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup

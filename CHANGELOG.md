@@ -44,3 +44,4 @@
 - Step 25 adds CSV inventory, OTLP JSON and advisory imports plus scoped local Slack, Teams and SMTP delivery history.
 - Adds the integration catalogue, approved file selection, quiet hours, local dispatch and delivery history.
 - Step 26 batches accepted writes, projection and feed updates, with isolated per-record fallback and a reproducible million-row benchmark.
+- Step 27 adds an optional SSO assurance requirement, private response headers and a controlled tenant/role matrix.

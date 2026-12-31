@@ -1454,3 +1454,74 @@ def test_batch_projection(owner: tuple[TestClient, dict[str, str]]) -> None:
     with connect() as db, tenant(db, UUID(org)):
         assert db.execute("SELECT count(*) n FROM feed").fetchone() == {"n": 251}
         assert not db.execute("SELECT 1 FROM events WHERE payload ? 'token'").fetchone()
+
+
+@pytest.mark.parametrize("role", ["Owner", "Admin", "Analyst", "Auditor", "Viewer"])
+def test_org_access_matrix(owner: tuple[TestClient, dict[str, str]], role: str) -> None:
+    from uuid import UUID
+
+    from gateway.events import tenant
+
+    c, _ = owner
+    a = UUID(c.get("/api/auth/me").json()["active"])
+    with connect() as db:
+        db.execute("UPDATE memberships SET role=%s WHERE org_id=%s", (role, a))
+        tenant_b = db.execute(
+            "INSERT INTO organizations(name) VALUES('Other') RETURNING id"
+        ).fetchone()
+        assert tenant_b
+        b = tenant_b["id"]
+    cid = uuid4()
+    with connect() as db, tenant(db, b):
+        db.execute(
+            "INSERT INTO cases(org_id,id,title) VALUES(%s,%s,'Foreign test case')",
+            (b, cid),
+        )
+        db.execute(
+            "INSERT INTO assets(org_id,external_id) VALUES(%s,'Foreign asset')", (b,)
+        )
+    investigate = role in ("Owner", "Admin", "Analyst")
+    audit = role in ("Owner", "Admin", "Auditor")
+    for route, ok in {
+        "summary": True,
+        "risk": True,
+        "cases": investigate,
+        "endpoints": investigate,
+        "cloud": investigate,
+        "workflows": investigate,
+        "governance": audit,
+        "integrations": investigate,
+        "sage": investigate,
+        "reports": audit or investigate,
+    }.items():
+        result = c.get("/api/dashboard/" + route)
+        assert result.status_code == (200 if ok else 403)
+        assert "Foreign" not in result.text and str(b) not in result.text
+        assert "no-store" in result.headers["cache-control"]
+        assert result.headers["x-content-type-options"] == "nosniff"
+    for path in ("cases/", "graph/"):
+        assert c.get("/api/dashboard/" + path + str(cid)).status_code == (
+            404 if investigate else 403
+        )
+    assert c.post(
+        "/api/dashboard/ingest", json={"organization": str(b), "records": [{}]}
+    ).status_code == (409 if role == "Owner" else 403)
+
+
+def test_enforce_assurance(
+    owner: tuple[TestClient, dict[str, str]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    c, credentials = owner
+    monkeypatch.setenv("SENTINEL_SSO_ONLY", "1")
+    assert c.get("/api/auth/me").status_code == 401
+    assert c.post("/api/auth/login", json=credentials).status_code == 403
+    assert (
+        c.post(
+            "/api/auth/invite", json={"email": "demo@example.org", "role": "Viewer"}
+        ).status_code
+        == 403
+    )
+    assert (
+        c.post("/api/auth/accept", json={**credentials, "token": "test"}).status_code
+        == 403
+    )

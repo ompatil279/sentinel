@@ -181,3 +181,5 @@ GET /api/dashboard/integrations lists adapters, preferences, recent delivery att
 - /import also accepts items with product nodejs, release in numeric x.y.z form and reference such as DEMO-2026-0001. Matching counts reflect inventory observations and warrant internal review only.
 - /preferences saves channel Slack, Teams or SMTP, enabled, minimum severity 0–5, quiet_start and quiet_end UTC hours (equal disables quiet hours), retries 0–4 and secret_ref matching env:SENTINEL_ followed by uppercase letters or underscores.
 - /dispatch processes up to 300 due local messages for this investigator. Eligible authorized alerts include existing history. Quiet hours defer attempts. Retries are eligible after 1, 2, 4 or 8 minutes. Delivery means a local payload was stored. Lab writes are blocked. No network destination or credential value is accepted.
+
+Private API responses use private, no-store caching and no-referrer and nosniff response policies. With SENTINEL_SSO_ONLY=1, password login, invitation creation and acceptance return 403. Password sessions cannot access private endpoints in this mode.
