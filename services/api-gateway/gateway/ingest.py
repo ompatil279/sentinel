@@ -68,7 +68,11 @@ def insert(db: Connection, org: UUID, raw: Any) -> tuple[str, UUID]:
         "app_access",
         "transfer",
         "request",
-    }:
+    } and not (
+        event.provenance == "synthetic"
+        and event.category
+        in {"cloud_usage", "file_activity", "app_error", "new_device"}
+    ):
         raise ValueError
     if event.occurred_at > datetime.now(UTC):
         raise ValueError

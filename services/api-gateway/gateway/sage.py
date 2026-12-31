@@ -63,8 +63,8 @@ class Feedback(BaseModel):
     helpful: bool
 
 
-def classify(question: str) -> tuple[str, str]:
-    model = os.getenv("SAGE_OLLAMA_MODEL")
+def classify(question: str, offline: bool = False) -> tuple[str, str]:
+    model = None if offline else os.getenv("SAGE_OLLAMA_MODEL")
     if model:
         try:
             with httpx.Client(trust_env=False, timeout=3) as client:
@@ -153,6 +153,8 @@ def ask(request: Request, body: Question) -> Row:
         s = session(db, request, "investigate")
         audit(db, s["org_id"], s["user_id"], "sage.ask")
         scope(db, s)
+        if s["lab"] and db.execute("SELECT 1 FROM sage_history OFFSET 49").fetchone():
+            raise HTTPException(429, "Demo question limit reached")
         if body.events:
             topic, mode = "selection", "Offline"
             refs = validated(db, list(dict.fromkeys(body.events)))
@@ -164,7 +166,9 @@ def ask(request: Request, body: Question) -> Row:
             facts = summary
         else:
             topic, mode = (
-                ("case", "Offline") if body.case_id else classify(body.question)
+                ("case", "Offline")
+                if body.case_id
+                else classify(body.question, s["lab"])
             )
             facts, refs = retrieve(db, topic, body.case_id, datetime.now(UTC))
         refs = validated(db, refs)

@@ -952,3 +952,66 @@ def test_cloud(owner: tuple[TestClient, dict[str, str]]) -> None:
     aid = run.json()["created"][0]
     cid = c.post("/api/dashboard/cases/triage/" + aid).json()["id"]
     assert c.get(url).json()["events"][0]["case_id"] == cid
+
+
+def test_lab(owner: tuple[TestClient, dict[str, str]]) -> None:
+    root = "/api/dashboard/"
+    url = root + "lab"
+    signed, _ = owner
+    assert signed.post(url, json={"action": "open"}).status_code == 409
+    assert signed.post(url, json={"action": "reset"}).status_code == 403
+    a, b = client(), client()
+    initial = a.post(url, json={"action": "open"}).json()
+    other = b.post(url, json={"action": "open"}).json()
+    assert initial["org_id"] != other["org_id"]
+    b.post(url, json={"action": "start"})
+    b.post(url, json={"action": "tick"})
+    assert len(initial["catalog"]) == 15
+    for scenario in initial["catalog"]:
+        a.post(url, json={"action": "start", "scenario": scenario["id"], "speed": 4})
+        a.post(url, json={"action": "pause"})
+        assert a.post(url, json={"action": "tick"}).json()["position"] == 0
+        a.post(url, json={"action": "resume"})
+        for _ in range(scenario["count"]):
+            data = a.post(url, json={"action": "tick"}).json()
+        assert data["paused"] and data["speed"] == 4
+        assert len(data["events"]) == scenario["count"] - (
+            scenario["id"] == "duplicate"
+        )
+        assert sorted(r["name"] for r in data["alerts"]) == sorted(scenario["expected"])
+    path = root + "cases/triage/" + data["alerts"][0]["id"]
+    assert b.post(path).status_code == 404
+    cid = a.post(path).json()["id"]
+    assert a.get(root + "graph/" + cid).status_code == 200
+    assert b.get(root + "graph/" + cid).status_code == 404
+    answer = a.post(
+        root + "sage", json={"question": "case summary", "case_id": cid}
+    ).json()
+    assert answer["mode"] == "Offline" and answer["citations"]
+    assert (
+        a.post(
+            root + "ingest", json={"organization": initial["org_id"], "records": [{}]}
+        ).status_code
+        == 403
+    )
+    assert a.post(url, json={"action": "reset"}).json()["runs"] == 15
+    assert a.get(root + "graph/" + cid).status_code == 404
+    assert b.get(url).json()["events"]
+    with connect() as db:
+        db.execute("UPDATE labs SET runs=30 WHERE org_id=%s", (initial["org_id"],))
+        db.execute(
+            "UPDATE sessions SET expires_at=now() WHERE org_id=%s", (other["org_id"],)
+        )
+    assert a.post(url, json={"action": "start"}).status_code == 429
+    assert b.get(url).status_code == 401
+
+    with connect() as db:
+        db.execute(
+            "UPDATE labs SET expires_at=now() WHERE org_id=%s", (other["org_id"],)
+        )
+    assert client().post(url, json={"action": "open"}).status_code == 200
+    with connect() as db:
+        assert not db.execute(
+            "SELECT 1 FROM organizations WHERE id=%s", (other["org_id"],)
+        ).fetchone()
+    assert a.get(url).status_code == 200

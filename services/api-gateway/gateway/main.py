@@ -18,6 +18,7 @@ from .endpoints import router as endpoints_router
 from .evaluation import router as evaluation_router
 from .graph import router as graph_router
 from .ingest import router as ingestion
+from .lab import router as lab_router
 from .oidc import configure
 from .risk import router as risk_router
 from .sage import router as sage_router
@@ -82,6 +83,7 @@ app.include_router(dashboard)
 app.include_router(ingestion)
 app.include_router(search_router)
 app.include_router(endpoints_router)
+app.include_router(lab_router)
 app.include_router(cloud_router)
 app.include_router(graph_router)
 app.include_router(sage_router)

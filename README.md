@@ -167,3 +167,7 @@ In Endpoint inventory, owners can select a JSON file up to 1 MiB and submit it w
 Apply migration 012. Use an isolated test organization for [the fictitious CloudTrail export](tests/fixtures/cloudtrail.json). The importer treats owner-submitted files as authorized telemetry in that organization. Use account 000000000001, alias finance and expected region ap-south-1. No AWS credentials or network access are needed. See [API details](docs/api.md) before importing. Account mappings are fixed by the first successful import.
 
 From Dashboard, choose Cloud audit and import the approved JSON (up to 1 MiB). Select a row to inspect its source ID and timestamps. View history follows the selected resource across pages. The counts and filters apply to the visible page. Refresh to see newly linked cases.
+
+### NovaTech lab
+
+Apply migration 013 before starting the gateway. Use a signed-out browser profile. The first lab launch creates a temporary Analyst workspace. It accepts only generated scenarios and uses offline SAGE. The visitor session expires in 30 minutes. Each successful new launch removes up to five expired workspaces. See [lab controls](docs/api.md).

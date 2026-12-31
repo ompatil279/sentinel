@@ -78,13 +78,21 @@ def session(
     db: Connection, request: HTTPConnection, permission: str = "summary:read"
 ) -> dict[str, Any]:
     row = db.execute(
-        """SELECT s.org_id,s.user_id,m.role,s.digest FROM sessions s
+        """SELECT s.org_id,s.user_id,m.role,s.digest,EXISTS(SELECT 1 FROM labs l WHERE l.org_id=s.org_id) AS lab FROM sessions s
  JOIN memberships m USING(org_id,user_id)
  WHERE digest=%s AND revoked_at IS NULL AND expires_at>now() FOR UPDATE OF s,m""",
         (digest(request.cookies.get(COOKIE, "")),),
     ).fetchone()
     if not row:
         raise HTTPException(401, "Sign in required")
+    if row["lab"] and request.scope.get("method", "GET") != "GET":
+        path = request.url.path
+        if path not in {
+            "/api/dashboard/lab",
+            "/api/dashboard/sage",
+            "/api/auth/logout",
+        } and not path.startswith("/api/dashboard/cases/triage/"):
+            raise HTTPException(403, "Demo action disabled")
     if permission not in PERMISSIONS[row["role"]]:
         raise HTTPException(403, "Permission denied")
     return row

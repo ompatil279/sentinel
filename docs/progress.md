@@ -120,6 +120,10 @@ Step 18 UI verified at 548bb8fb00152067190f06f8dc399ccf0a0d7025.
 
 Step 19 UI verified at 72d548006c4072b202385956073cec6d89749c6c. Cloud API passed 30 Python tests, Ruff and mypy. Covered duplicate and conflicting replays, late arrivals, invalid records, separate accounts, resource filtering, redaction and an alert through case triage. Offline only. API verified at 8e02befbfc5c655fdcdb9c8b2d578a2b07c4c6e4. Build, types, lint and 20 previous browser tests passed. Both new tests passed on rerun after targeting the keyboard button. Inspected [desktop](screenshots/cloud-1440.png) and [phone](screenshots/cloud-390.png). Filters are per page. Next Step 21.
 
+## Step 21 receipt
+
+Step 20 UI verified at 1d9a102fad7ca7b5510a1e0af13b3e343498a3f3. Lab API passed 31 gateway tests, Ruff and mypy including all 15 replays, pause, isolation, scoped reset, expiry, cleanup, case, offline SAGE and graph. UI pending.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup

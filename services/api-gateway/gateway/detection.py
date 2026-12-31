@@ -185,7 +185,7 @@ def evaluate_rule(rows: list[Row], w: Window, rule: Rule) -> list[Finding]:
 
 
 def persist(db: Connection, org: UUID, findings: list[Finding]) -> list[UUID]:
-    for rule in RULES:
+    for rule in {r.key: r for r in (*RULES, *(f.rule for f in findings))}.values():
         definition = rule.model_dump()
         db.execute(
             "INSERT INTO rules(org_id,id,version,definition) VALUES (%s,%s,%s,%s) ON CONFLICT DO NOTHING",
