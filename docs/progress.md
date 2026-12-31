@@ -146,7 +146,7 @@ Step 25 UI verified at 65bc53529d5d9d7e07c2649f25f249ef8fd7904a. [Benchmark](per
 
 ## Step 27 receipt
 
-Step 26 verified at ca536329ad5dc1bd8e81bafa5388e8de22646aba. 42 gateway tests passed with Ruff and mypy, including five roles, two tenants, assurance, unheld deletion and evidence hold. [Privacy review](privacy-review.md) lists open operational work. CI changes pending.
+Step 26 verified at ca536329ad5dc1bd8e81bafa5388e8de22646aba. 42 gateway tests passed with Ruff and mypy, including five roles, two tenants, assurance, unheld deletion and evidence hold. [Privacy review](privacy-review.md) lists open operational work. Access changes verified at 493fb790feaba0d7d81a225397667a05c2903ce2. Parsed five CI jobs, checked shell syntax and uv lock locally. Hosted audits and Docker scanner unverified. Next Step 28.
 
 ## Guide sequence
 
@@ -176,7 +176,7 @@ Step 26 verified at ca536329ad5dc1bd8e81bafa5388e8de22646aba. 42 gateway tests p
 - [x] 24 · Approved automation workflows
 - [x] 25 · Notifications and integrations
 - [x] 26 · Performance optimization
-- [ ] 27 · Security and privacy review
+- [x] 27 · Security and privacy review
 - [ ] 28 · Automated testing
 - [ ] 29 · Deployment and monitoring
 - [ ] 30 · Documentation and demonstration

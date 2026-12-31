@@ -45,3 +45,4 @@
 - Adds the integration catalogue, approved file selection, quiet hours, local dispatch and delivery history.
 - Step 26 batches accepted writes, projection and feed updates, with isolated per-record fallback and a reproducible million-row benchmark.
 - Step 27 adds an optional SSO assurance requirement, private response headers and a controlled tenant/role matrix.
+- Adds locked Python and npm dependency audits plus redacted Gitleaks history scanning to CI.

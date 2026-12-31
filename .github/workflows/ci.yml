@@ -66,3 +66,26 @@ jobs:
           ml/.venv/bin/python -m pytest -q ml
           ml/.venv/bin/mypy --ignore-missing-imports ml
           uv run ruff check ml
+  dependency-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - run: uv audit --locked
+      - if: always()
+        run: npm audit --audit-level=high
+  secret-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: docker run --rm -v "$GITHUB_WORKSPACE:/src:ro" zricethezav/gitleaks:v8.24.2 git --redact --no-banner /src
