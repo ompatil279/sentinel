@@ -1,0 +1,31 @@
+.approvals .fleetGrid {
+  grid-template-columns: 1fr 1.4fr;
+}
+.approvals .actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.approvals article {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.approvals .actions button,
+.approvals .fleetCounts button {
+  text-transform: capitalize;
+}
+.approvals .fleetGrid h3 {
+  margin-top: 10px;
+}
+.approvals .actions button:last-child {
+  color: var(--cyan);
+}
+.approvals textarea {
+  min-height: 96px;
+}
+@media (max-width: 810px) {
+  .approvals .fleetGrid {
+    grid-template-columns: 1fr;
+  }
+}

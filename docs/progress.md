@@ -134,7 +134,7 @@ Step 22 UI verified at 709d68402d8c265241866255a233a22bd659393f. 33 gateway test
 
 ## Step 24 receipt
 
-Step 23 UI verified at 647ad2f2ea3326bf3fce0187dd643a81e6982b4a. 34 gateway tests passed with Ruff and mypy. Tested all three internal effects, self-approval, expiry, edit invalidation, stale decisions, rejection, cancellation and concurrent retries from two author sessions. UI pending.
+Step 23 UI verified at 647ad2f2ea3326bf3fce0187dd643a81e6982b4a. 34 gateway tests passed with Ruff and mypy. Tested all three internal effects, self-approval, expiry, edit invalidation, stale decisions, rejection, cancellation and concurrent retries from two author sessions. API verified at 4c755fb4eb71adaa617fe30ed570722e2d4e2525. Build, lint, types and two independent browser journeys passed after correcting the action selector. [Desktop](screenshots/workflows-1440.png) · [Phone](screenshots/workflows-390.png). Queue refresh is manual. Next Step 25.
 
 ## Guide sequence
 
@@ -161,7 +161,7 @@ Step 23 UI verified at 647ad2f2ea3326bf3fce0187dd643a81e6982b4a. 34 gateway test
 - [x] 21 · Simulation laboratory
 - [x] 22 · Compliance dashboard
 - [x] 23 · Automated reporting
-- [ ] 24 · Approved automation workflows
+- [x] 24 · Approved automation workflows
 - [ ] 25 · Notifications and integrations
 - [ ] 26 · Performance optimization
 - [ ] 27 · Security and privacy review

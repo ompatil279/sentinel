@@ -252,6 +252,7 @@ export default function Centre() {
               <Link href="/cloud">Cloud audit →</Link>
               <Link href="/governance">Internal compliance →</Link>
               <Link href="/reports">Reports →</Link>
+              <Link href="/workflows">Approvals →</Link>
               <Sage />
             </nav>
             <div className="widgets">

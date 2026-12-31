@@ -40,3 +40,4 @@
 - Step 23 adds scoped, expiring PDF and CSV snapshot exports with ten templates and a scheduled worker.
 - Adds a private report library with date validation, one-time scheduling, lab access and paired downloads.
 - Step 24 adds reviewed internal case assignments, review requests and report drafts with revision history and single execution.
+- Adds a responsive approval queue, revision filters, recipient selection and per-proposal audit history.
