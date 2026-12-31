@@ -1103,3 +1103,93 @@ def test_governance(owner: tuple[TestClient, dict[str, str]]) -> None:
     assert not result.json()["can_edit"]
     for body in (retention, item, version):
         assert c.post(url, json=body).status_code == 403
+
+
+def test_reports(owner: tuple[TestClient, dict[str, str]], tmp_path: Path) -> None:
+    import csv
+    from datetime import UTC, datetime, timedelta
+    from uuid import UUID
+
+    from gateway.events import tenant
+    from gateway.reports import work
+
+    c, _ = owner
+    url = "/api/dashboard/reports"
+    info = c.get(url).json()
+    org = info["organization"]
+    assert len(info["templates"]) == 10
+    now = datetime.now(UTC)
+    with connect() as db, tenant(db, UUID(org)):
+        db.execute("INSERT INTO sources(org_id,name) VALUES(%s,'demo')", (org,))
+        db.execute(
+            """INSERT INTO events(org_id,event_id,source_id,occurred_at,severity,category,provenance)
+        SELECT org_id,gen_random_uuid(),id,%s-n*interval '1 minute',3,'request','authorized' FROM sources CROSS JOIN generate_series(1,68) n""",
+            (now,),
+        )
+    start = (now - timedelta(minutes=47)).isoformat()
+    items = c.post("/api/dashboard/search", json={"filters": {"start": start}}).json()[
+        "items"
+    ]
+    body = {
+        "organization": org,
+        "request_id": str(uuid4()),
+        "template": "executive",
+        "since_at": start,
+    }
+    result = c.post(url, json=body)
+    assert result.status_code == 200
+    link = url + "/" + result.json()["id"]
+    assert c.post(url, json=body).json() == result.json()
+    assert len(c.get(url).json()["jobs"]) == 1
+    rows = list(csv.reader(c.get(link + "/csv").text.splitlines()))
+    assert len(items) == len(rows) - 2 == 47
+    assert [r[0] for r in rows[2:]] == [r["event_id"] for r in items]
+    pdf = c.get(link + "/pdf").content
+    assert pdf.startswith(b"%PDF") and pdf.count(b"/Type /Page\n") == 3
+    (tmp_path / "long.pdf").write_bytes(pdf)
+    with connect() as db, tenant(db, UUID(org)):
+        db.execute("""INSERT INTO events(org_id,event_id,source_id,occurred_at,severity,category,provenance,run_id)
+        SELECT org_id,gen_random_uuid(),id,now(),1,'request','synthetic',gen_random_uuid() FROM sources""")
+    assert c.get(link + "/pdf").content == pdf
+    for template in info["templates"]:
+        job = c.post(
+            url,
+            json={
+                "organization": org,
+                "request_id": str(uuid4()),
+                "template": template,
+            },
+        ).json()
+        assert c.get(url + "/" + job["id"] + "/pdf").content.startswith(b"%PDF")
+    future = {
+        **body,
+        "request_id": str(uuid4()),
+        "due_at": (now + timedelta(hours=1)).isoformat(),
+    }
+    scheduled = c.post(url, json=future).json()
+    assert scheduled == c.post(url, json=future).json()
+    assert not work()
+    with connect() as db:
+        db.execute(
+            "UPDATE report_jobs SET due_at=now() WHERE id=%s", (scheduled["id"],)
+        )
+    assert work() and not work()
+    assert c.get(url + "/" + scheduled["id"] + "/csv").status_code == 200
+    with connect() as db:
+        db.execute("UPDATE memberships SET role='Viewer' WHERE org_id=%s", (org,))
+    assert c.get(link + "/pdf").status_code == 403
+    with connect() as db:
+        db.execute("UPDATE memberships SET role='Owner' WHERE org_id=%s", (org,))
+        db.execute(
+            "UPDATE report_snapshots SET expires_at=now() WHERE id=%s",
+            (result.json()["id"],),
+        )
+    assert c.get(link + "/pdf").status_code == 410
+    assert not work()
+    lab = client()
+    demo = lab.post("/api/dashboard/lab", json={"action": "open"}).json()
+    export = lab.post(url, json={**body, "organization": demo["org_id"]}).json()
+    assert "DEMO / SYNTHETIC" in lab.get(url + "/" + export["id"] + "/csv").text
+    assert lab.get(link + "/pdf").status_code == 404
+    assert lab.post("/api/dashboard/lab", json={"action": "reset"}).status_code == 200
+    assert lab.get(url + "/" + export["id"] + "/pdf").status_code == 404

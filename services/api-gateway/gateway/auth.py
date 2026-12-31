@@ -89,6 +89,7 @@ def session(
         path = request.url.path
         if path not in {
             "/api/dashboard/lab",
+            "/api/dashboard/reports",
             "/api/dashboard/sage",
             "/api/auth/logout",
         } and not path.startswith("/api/dashboard/cases/triage/"):

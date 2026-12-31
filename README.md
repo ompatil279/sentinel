@@ -179,3 +179,7 @@ Choose **Launch simulation lab** on the home page, then **Open private lab**. St
 Apply migration 014. Owners can register immutable framework versions with distinct control names. Record a new assessment for each review and link evidence already attached to a case. Admins and auditors have read-only register access. The register reports internal observations only. It does not certify compliance or automatically delete data.
 
 Open Internal compliance from Account. Choose Add framework version and enter one control per line. Select a control to record its owner, assessment, evidence validity or exception date and remediation. Filter with a status count and select it again to clear. Audit search accepts action names or actor UUIDs.
+
+### Private reports
+
+Run `uv sync --locked`, apply migration 015 and run `PYTHONPATH=services/api-gateway uv run python -m gateway.reports` as a separate worker for scheduled jobs and expiry cleanup. The worker checks the queue every 15 seconds when idle. Immediate capture and access expiry work without the worker. Files are rendered from private PostgreSQL snapshots. No external delivery is configured.

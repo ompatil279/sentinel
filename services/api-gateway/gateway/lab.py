@@ -293,6 +293,7 @@ def clear(db: Connection, org: Any) -> None:
         raise HTTPException(403)
     db.execute("SELECT set_config('sentinel.cleanup',%s,true)", (str(org),))
     for table in (
+        "report_jobs",
         "sage_history",
         "case_history",
         "alert_events",

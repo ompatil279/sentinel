@@ -21,6 +21,7 @@ from .graph import router as graph_router
 from .ingest import router as ingestion
 from .lab import router as lab_router
 from .oidc import configure
+from .reports import router as reports_router
 from .risk import router as risk_router
 from .sage import router as sage_router
 from .search import router as search_router
@@ -92,5 +93,6 @@ app.include_router(sage_router)
 app.include_router(behavior_router)
 app.include_router(cases_router)
 app.include_router(risk_router)
+app.include_router(reports_router)
 app.include_router(evaluation_router)
 app.include_router(detection)

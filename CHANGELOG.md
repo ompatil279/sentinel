@@ -37,3 +37,4 @@
 - Adds landing-page launch, scenario selector, playback controls and a guided investigation through SAGE and graph.
 - Step 22 adds versioned internal controls, evidence validity, review deadlines, retention targets and auditor access.
 - Adds internal assessment forms, coverage filters, action history, audit search and a read-only auditor view.
+- Step 23 adds scoped, expiring PDF and CSV snapshot exports with ten templates and a scheduled worker.
