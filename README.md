@@ -183,3 +183,5 @@ Open Internal compliance from Account. Choose Add framework version and enter on
 ### Private reports
 
 Run `uv sync --locked`, apply migration 015 and run `PYTHONPATH=services/api-gateway uv run python -m gateway.reports` as a separate worker for scheduled jobs and expiry cleanup. The worker checks the queue every 15 seconds when idle. Immediate capture and access expiry work without the worker. Files are rendered from private PostgreSQL snapshots. No external delivery is configured.
+
+Select Reports from the dashboard or lab. Choose a template, optional local date range and optional capture time. Select Create report, then Refresh after a scheduled capture. Download PDF and CSV from the same row to use matching records.

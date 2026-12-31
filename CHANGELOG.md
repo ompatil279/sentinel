@@ -38,3 +38,4 @@
 - Step 22 adds versioned internal controls, evidence validity, review deadlines, retention targets and auditor access.
 - Adds internal assessment forms, coverage filters, action history, audit search and a read-only auditor view.
 - Step 23 adds scoped, expiring PDF and CSV snapshot exports with ten templates and a scheduled worker.
+- Adds a private report library with date validation, one-time scheduling, lab access and paired downloads.

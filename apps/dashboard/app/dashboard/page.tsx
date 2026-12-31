@@ -251,6 +251,7 @@ export default function Centre() {
               <Link href="/endpoints">Endpoint inventory →</Link>
               <Link href="/cloud">Cloud audit →</Link>
               <Link href="/governance">Internal compliance →</Link>
+              <Link href="/reports">Reports →</Link>
               <Sage />
             </nav>
             <div className="widgets">

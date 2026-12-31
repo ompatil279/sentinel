@@ -130,7 +130,7 @@ Step 21 UI verified at 8976e077d46d5473f99c14ca97cf6717d5d5b8b1. 32 gateway test
 
 ## Step 23 receipt
 
-Step 22 UI verified at 709d68402d8c265241866255a233a22bd659393f. 33 gateway tests passed plus Ruff and mypy. Verified ten PDF templates, 47 search matches against CSV, a three-page PDF, immutable repeat download, scheduled and duplicate jobs, revoked access, expiry and lab reset. Inspected PDF page breaks. UI pending.
+Step 22 UI verified at 709d68402d8c265241866255a233a22bd659393f. 33 gateway tests passed plus Ruff and mypy. Verified ten PDF templates, 47 search matches against CSV, a three-page PDF, immutable repeat download, scheduled and duplicate jobs, revoked access, expiry and lab reset. Inspected PDF page breaks. API verified at 8b0ae2360cd91245efb45558e9851ed0103a34fd. Build, types, lint and four lab and report browser tests passed. [Desktop](screenshots/reports-1440.png) · [Phone](screenshots/reports-390.png). Start the worker for one-time schedules. Next Step 24.
 
 ## Guide sequence
 
@@ -156,7 +156,7 @@ Step 22 UI verified at 709d68402d8c265241866255a233a22bd659393f. 33 gateway test
 - [x] 20 · Cloud security monitoring
 - [x] 21 · Simulation laboratory
 - [x] 22 · Compliance dashboard
-- [ ] 23 · Automated reporting
+- [x] 23 · Automated reporting
 - [ ] 24 · Approved automation workflows
 - [ ] 25 · Notifications and integrations
 - [ ] 26 · Performance optimization

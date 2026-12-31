@@ -80,6 +80,7 @@ export default function Laboratory() {
       <Navigation>
         <Link href="/">Overview</Link>
         {data && <Link href="/cases">Cases</Link>}
+        {data && <Link href="/reports">Reports</Link>}
       </Navigation>
       <main className="wrap lab">
         <div className="label">NovaTech Industries · Synthetic data</div>
