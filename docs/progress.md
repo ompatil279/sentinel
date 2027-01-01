@@ -168,6 +168,12 @@ UI verified at aa2896cc2adaf79c55839231f801102c185529da. Next standalone build s
 
 Packaging verified at 7e56211dc0b6719ade8166a83f14c0152c10d4ee. Fresh npm ci, locked uv sync, build, native PostgreSQL migration, lint and type checks passed. The [tour](tour.md) passed twice with a separate reviewer and a PDF matching the graph case. [Report screenshot](screenshots/portfolio-1440.png). Next finish the release comparison.
 
+## Step 30 receipt
+
+Tour verified at 6a4cbb05af0aafff1f76a5387b53c0d6f3e0d22b. Final clean source run passed 232 tests with no skips or retries. Gateway 189 at 94.69% lines, Chromium 35, Go five at 82.4% statements and offline training three. Lint, types, Go vet, Go build and Next production build passed. Starlette and Authlib deprecation warnings remain. Local links and all 53 commit references in [history](history.md) verified against the remote branch.
+
+[Release draft](pr-30.md) lists test mappings, outstanding targets and follow-ups. All guide stages have receipts. No live deployment, merge, outbound delivery or release publication. Resume with git fetch origin, compare sentinel/build to main and verify the current documentation commit against the remote before addressing follow-ups. Hosted CI results unavailable during this run.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup
@@ -199,6 +205,6 @@ Packaging verified at 7e56211dc0b6719ade8166a83f14c0152c10d4ee. Fresh npm ci, lo
 - [x] 27 · Security and privacy review
 - [x] 28 · Automated testing
 - [x] 29 · Deployment and monitoring
-- [ ] 30 · Documentation and demonstration
+- [x] 30 · Documentation and demonstration
 
 Step 04 checks completed with 12 Python and 11 Chromium tests, lint, types and production build. Authlib and Starlette reported HTTPX deprecation warnings.

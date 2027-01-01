@@ -52,3 +52,4 @@
 - Step 29 adds a keyboard-accessible operations view with hourly counts and refresh recovery.
 - Step 29 packages the standalone dashboard, API and workers with Compose profiles, Kubernetes resources and an isolated recovery drill.
 - Step 30 adds a continuous NovaTech walkthrough through approval and PDF case verification.
+- Step 30 documents the architecture, five model cards, module tests, deployment gaps and the complete branch evidence index. Release remains a draft.

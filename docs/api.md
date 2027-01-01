@@ -189,3 +189,24 @@ Private API responses use private, no-store caching and no-referrer and nosniff 
 GET `/api/dashboard/operations` requires an Owner or Admin session outside the public lab. Each inspection writes an audit entry. Pending excludes deliveries stalled after five attempts. The twelve UTC hour buckets count outbox entries by creation time, with delivered status at inspection time. Empty queues cannot establish worker liveness.
 
 GET `/metrics` and `/traces` are private gateway ports of entry for a machine operator. Set METRICS_TOKEN to at least 32 random characters and use a Bearer header over a trusted private connection. Without configuration both return 403. Never route these paths through public ingress. Match X-Trace-ID to one of the most recent 128 OpenTelemetry HTTP spans per process. Only route templates, elapsed milliseconds, response code and trace ID are retained. No remote collector is enabled. The Prometheus histogram measures time to response headers, excluding body transfer and WebSockets.
+
+## Local examples
+
+With the quickstart running, check both gateway probes and the browser-facing aggregate.
+
+```sh
+curl -fsS http://127.0.0.1:8000/health
+curl -fsS http://127.0.0.1:8000/ready
+curl -fsS http://127.0.0.1:3000/api/status
+```
+
+In an authenticated page on the dashboard origin, read the active workspace summary without copying cookies or credentials.
+
+```js
+const response = await fetch("/api/dashboard/summary?window=24h", {cache:"no-store"})
+if (!response.ok) throw new Error(String(response.status))
+const {events, incidents, posture} = await response.json()
+console.table({events, incidents, posture})
+```
+
+The [walkthrough test](../tests/portfolio.spec.ts) demonstrates challenge acquisition, login, ingestion, detection, invitation acceptance and report verification using generated credentials.

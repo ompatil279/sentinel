@@ -1,7 +1,13 @@
 # Sentinel AI
 Detect. Investigate. Defend.
 
-A local-first defensive telemetry project. The initial dashboard checks the actual API and database. Use isolated demo data only.
+Investigate a synthetic after-hours sign-in at NovaTech Industries. Follow the event from a PostgreSQL outbox to a live feed, inspect the rule and risk factors, ask SAGE for cited evidence, and require a second investigator before approving a review.
+
+[Three-minute demo](docs/tour.md) · [Architecture](docs/architecture.md) · [Release draft and target comparison](docs/pr-30.md) · [Screenshots and commits](docs/history.md) · [Progress](docs/progress.md)
+
+![NovaTech investigation graph](docs/screenshots/graph-1440.png)
+
+Use isolated synthetic data. The lab requires no external AI provider. Local integrations do not send notifications to real services. Read the [privacy review](docs/privacy-review.md) and [model cards](docs/model-evaluation.md) before interpreting a score.
 
 ## Quickstart
 
@@ -17,7 +23,7 @@ npm run build
 uv run uvicorn gateway.main:app --app-dir services/api-gateway
 ```
 
-In another shell at the root run `npm start` and open http://127.0.0.1:3000. Use `npm run dev` for development. Keep demo credentials local. For an existing PostgreSQL instance skip Compose and set DATABASE_URL in .env. Override GATEWAY_URL in the Next.js process environment for a different API origin.
+In another shell at the root run `npm start` and open http://127.0.0.1:3000. Use `npm run dev` for development. Keep demo credentials local. For an existing PostgreSQL instance skip Compose and set DATABASE_URL in .env. Set GATEWAY_URL before both building and starting Next.js for a different API origin. For a first visit choose **Launch simulation lab** and **Open private lab**, then start the Pune scenario. See [troubleshooting](docs/pr-30.md#troubleshooting) for connectivity, sessions and queues.
 
 ## Verify
 

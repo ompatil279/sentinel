@@ -14,3 +14,17 @@ This benchmark evaluates closed observation windows. It does not make decisions 
 ## Interpretation
 
 Logistic regression achieved the highest holdout F1 in this run. XGBoost missed 85 of 109 positives. These results describe a single controlled distribution shift. They cannot establish detection performance on real organizations. Do not select a production model using this holdout. The detection API continues to use its versioned rules independently of this benchmark.
+
+## Model cards
+
+Each row describes one candidate for offline analyst prioritization on session-v1. Thresholds are model-specific and rounded for display. Consult the [saved evaluation](../services/api-gateway/gateway/evaluation.json) for exact versions and scores.
+
+| Candidate | Threshold | Precision | Recall | F1 | PR-AUC | Main limitation in this run |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Logistic regression | 0.449 | .824 | .688 | .750 | .850 | Linear baseline missed about 31% of positives |
+| Random Forest | 0.404 | .714 | .459 | .559 | .646 | Missed more than half of shifted positives |
+| XGBoost | 0.393 | .667 | .220 | .331 | .614 | Low sensitivity on unseen variants |
+| Isolation Forest | 0.632 | .740 | .679 | .708 | .794 | Unusual behaviour may be benign |
+| PyTorch autoencoder | 1.240 | .639 | .358 | .459 | .438 | Reconstruction error missed most positives |
+
+No personal data was used. No demographic fairness or real-world drift result can be inferred. Review false positives, label quality, calibration and temporal drift on an authorized independent dataset before operational use. Never use a score alone for disciplinary or containment decisions.
