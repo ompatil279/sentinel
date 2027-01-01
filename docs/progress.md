@@ -164,6 +164,10 @@ Monitoring verified at 30a29d531dc10126a82d43512f8fd9de4a8534cb. Both operations
 
 UI verified at aa2896cc2adaf79c55839231f801102c185529da. Next standalone build served the landing page and included the gateway rewrite. Lint and types passed. Local PostgreSQL startup, worker restart, failed readiness, encrypted restore and previous gateway startup passed. 43 counts matched in 767 ms on the tiny fixture. [Runbook](operations.md) records parsed manifests, seven Kubernetes schema checks and outstanding container and cluster validation. Next Step 30.
 
+## Step 30 · Demo check
+
+Packaging verified at 7e56211dc0b6719ade8166a83f14c0152c10d4ee. Fresh npm ci, locked uv sync, build, native PostgreSQL migration, lint and type checks passed. The [tour](tour.md) passed twice with a separate reviewer and a PDF matching the graph case. [Report screenshot](screenshots/portfolio-1440.png). Next finish the release comparison.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup

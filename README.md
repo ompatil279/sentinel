@@ -218,3 +218,5 @@ Owners and admins can open Service operations at `/operations` to inspect hourly
 ## Deployment rehearsal
 
 See the [operations runbook](docs/operations.md) for build profiles, probes, Kubernetes jobs, encrypted recovery and rollback limits.
+
+Use the [three-minute walkthrough](docs/tour.md) to run the full approval and incident PDF check.
