@@ -158,6 +158,8 @@ Step 28 suite verified at 57c23803712b72a8a351ee982d4063fbb1121254. Two fresh pr
 
 Projection verified at df31a437e0245e8ffd8899789d85146656055652. Gateway suite passed 189 tests with 94.69% coverage. Parsed monitoring YAML and four Grafana panels. No live Prometheus or Grafana run. Next verify admin UI and recovery.
 
+Monitoring verified at 30a29d531dc10126a82d43512f8fd9de4a8534cb. Both operations browser checks passed with 80 synthetic deliveries, empty state, keyboard refresh and recovery from 503. Production build, lint and type checks passed. [Desktop](screenshots/ops-1440.png) · [Mobile](screenshots/ops-390.png). Next packaging and recovery.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup

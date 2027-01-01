@@ -254,6 +254,7 @@ export default function Centre() {
               <Link href="/reports">Reports →</Link>
               <Link href="/workflows">Approvals →</Link>
               <Link href="/integrations">Integrations →</Link>
+              <Link href="/operations">Service operations →</Link>
               <Sage />
             </nav>
             <div className="widgets">
