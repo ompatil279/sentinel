@@ -1542,3 +1542,43 @@ def test_enforce_assurance(
         c.post("/api/auth/accept", json={**credentials, "token": "test"}).status_code
         == 403
     )
+
+
+@pytest.mark.parametrize("window,minutes", [("1h", 60), ("24h", 1440), ("7d", 10080)])
+def test_compare_windows(
+    owner: tuple[TestClient, dict[str, str]], window: str, minutes: int
+) -> None:
+    from uuid import UUID
+
+    from gateway.events import tenant
+
+    c, _ = owner
+    url = "/api/dashboard/summary?window=" + window
+    preview = c.get(url).json()
+    assert [sum(row) for row in preview["comparison"][30:]] == preview["trend"]
+    org = UUID(preview["organization"])
+    source = uuid4()
+    with connect() as db, tenant(db, org):
+        db.execute(
+            "INSERT INTO sources(org_id,id,name) VALUES (%s,%s,'demo')", (org, source)
+        )
+        for age, severity in [
+            (0.1, 1),
+            (0.2, 2),
+            (0.3, 3),
+            (0.4, 4),
+            (0.5, 5),
+            (1.5, 5),
+            (2.1, 5),
+        ]:
+            db.execute(
+                """INSERT INTO events(org_id,event_id,source_id,occurred_at,received_at,severity,category,provenance)
+              VALUES(%s,gen_random_uuid(),%s,now(),now()-%s*interval '1 minute',%s,'transfer','authorized')""",
+                (org, source, age * minutes, severity),
+            )
+    result = c.get(url).json()
+    rows = result["comparison"]
+    assert len(rows) == 60 and result["stored"]
+    assert sum(map(sum, rows[:30])) == 1 and rows[14] == [0, 0, 1]
+    assert [sum(col) for col in zip(*rows[30:], strict=True)] == [1, 2, 2]
+    assert sum(result["trend"]) == result["events"] == 5

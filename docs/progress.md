@@ -208,3 +208,7 @@ Tour verified at 6a4cbb05af0aafff1f76a5387b53c0d6f3e0d22b. Final clean source ru
 - [x] 30 · Documentation and demonstration
 
 Step 04 checks completed with 12 Python and 11 Chromium tests, lint, types and production build. Authlib and Starlette reported HTTPX deprecation warnings.
+
+## Post-merge · Period comparison
+
+Started sentinel/insights from merged main cbec3dba5a8f7eb0304667ef0221bb1e53816582. The gateway now compares adjacent receipt windows by severity. All 192 gateway tests passed against disposable PostgreSQL, including three period-specific fixtures. Next connect the interactive chart and verify layouts at both widths.

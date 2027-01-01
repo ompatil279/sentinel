@@ -43,6 +43,8 @@ class Summary(Layout):
     stored: bool
     events: int
     trend: list[int]
+    comparison: list[tuple[int, int, int]]
+    as_of: datetime
     sources: dict[str, str]
     sla: int
 
@@ -56,15 +58,11 @@ def summary(request: Request, window: Window = "24h") -> Summary:
             (s["user_id"], s["org_id"]),
         ).fetchone()
         assert row
-        # Fixed synthetic week. The shorter windows are exact suffixes of this minute series.
-        minutes = [
-            8 + (i * 7 % 13) + (12 if 540 <= i % 1440 < 1080 else 0) + (i // 8) % 9
-            for i in range(10080)
-        ]
         duration = {"1h": 60, "24h": 1440, "7d": 10080}[window]
-        sample = minutes[-duration:]
-        size = duration // 30
-        trend = [sum(sample[i : i + size]) for i in range(0, duration, size)]
+        stamp = db.execute("SELECT now() AS stamp").fetchone()
+        assert stamp
+        as_of = stamp["stamp"]
+        comparison = [(0, 0, 0)] * 60
         posture, risk = {
             "1h": (87, 24),
             "24h": (82, 36),
@@ -81,20 +79,45 @@ def summary(request: Request, window: Window = "24h") -> Summary:
         if stored:
             measured = snapshot(db, stream(db), datetime.now(UTC))
             posture, risk = measured["posture"], measured["risk"]
-            trend = [0] * 30
             buckets = db.execute(
-                """SELECT width_bucket(extract(epoch from (now()-received_at)),0,%s,30) AS bucket,count(*) AS total
-               FROM events WHERE received_at>now()-(%s * interval '1 minute') AND received_at<=now() GROUP BY bucket""",
-                (duration * 60, duration),
+                """
+              SELECT width_bucket(extract(epoch from now()-received_at),0,%s,60) AS bucket,
+                count(*) FILTER (WHERE severity<=1) AS low,
+                count(*) FILTER (WHERE severity BETWEEN 2 AND 3) AS medium,
+                count(*) FILTER (WHERE severity>=4) AS high
+              FROM events WHERE received_at>now()-(%s * interval '1 minute')
+                AND received_at<=now() GROUP BY bucket""",
+                (duration * 120, duration * 2),
             )
-            for bucket in buckets:
-                trend[30 - bucket["bucket"]] = bucket["total"]
+            for item in buckets:
+                comparison[60 - item["bucket"]] = (
+                    item["low"],
+                    item["medium"],
+                    item["high"],
+                )
             sources = {
                 r["name"]: r["status"]
                 for r in db.execute(
                     """SELECT name, CASE WHEN last_seen IS NULL THEN 'Unknown' WHEN now()-last_seen>interval '5 minutes' THEN 'Delayed' ELSE 'Healthy' END AS status FROM sources ORDER BY name"""
                 )
             }
+        else:
+            # The preview windows share the same minute-level synthetic history.
+            as_of = datetime(2026, 1, 15, tzinfo=UTC)
+            for offset in range(2 * duration):
+                i = 20160 - 2 * duration + offset
+                total = (
+                    8
+                    + (i * 7 % 13)
+                    + (12 if 540 <= i % 1440 < 1080 else 0)
+                    + (i // 8) % 9
+                )
+                mid = (i // 37) % 5
+                high = int(i % 9 == 0) + 3 * int(19990 <= i < 20032)
+                idx = offset // (duration // 30)
+                a, b, c = comparison[idx]
+                comparison[idx] = (a + total - mid - high, b + mid, c + high)
+        trend = [sum(row) for row in comparison[30:]]
         devices = inventory(db, stream(db))
         counts = db.execute(
             """SELECT count(*) incidents,coalesce(round(100*avg((coalesce(resolved_at,now())<=due_at)::int)),0)::int sla FROM cases WHERE opened_at>now()-(%s * interval '1 minute')""",
@@ -115,6 +138,8 @@ def summary(request: Request, window: Window = "24h") -> Summary:
             monitored=len(devices),
             events=sum(trend),
             trend=trend,
+            comparison=comparison,
+            as_of=as_of,
             sources=sources,
             stored=stored,
         )

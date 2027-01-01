@@ -210,3 +210,7 @@ console.table({events, incidents, posture})
 ```
 
 The [walkthrough test](../tests/portfolio.spec.ts) demonstrates challenge acquisition, login, ingestion, detection, invitation acceptance and report verification using generated credentials.
+
+## Event comparison
+
+GET `/api/dashboard/summary?window=24h` accepts 1h, 24h or 7d. The authenticated workspace determines the tenant. The comparison array contains 60 chronological triples, 30 for the preceding period and 30 for the selected period. Each triple counts severities 0–1, 2–3 and 4–5 by receipt time. Intervals exclude their left edge and include their right edge, ending at as_of. The last 30 row sums match trend. Empty workspaces use a fixed synthetic preview until their first stored event. A stored workspace with no recent activity returns zeroes.

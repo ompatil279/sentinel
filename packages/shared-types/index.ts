@@ -32,7 +32,17 @@ export const Summary = z.object({
   risk: z.number(),
   sla: z.number(),
   events: z.number(),
-  trend: z.array(z.number()),
+  trend: z.array(z.number()).length(30),
+  as_of: z.string().datetime({ offset: true }),
+  comparison: z
+    .array(
+      z.tuple([
+        z.number().int().nonnegative(),
+        z.number().int().nonnegative(),
+        z.number().int().nonnegative(),
+      ]),
+    )
+    .length(60),
   sources: z.record(z.string(), z.string()),
 });
 export type Summary = z.infer<typeof Summary>;
