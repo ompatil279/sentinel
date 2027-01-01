@@ -152,6 +152,8 @@ Step 26 verified at ca536329ad5dc1bd8e81bafa5388e8de22646aba. 42 gateway tests p
 
 Step 27 CI verified at 2174014434f1c0b0a6287fc2dfd7c2a91fd2ccc5. Two clean staged-source archives used cached locked dependencies, fresh builds and separate PostgreSQL clusters. Each passed 183 gateway, 32 browser, three ML and two Go tests (220), including physical outage and graph/PDF agreement. No retries, skips or observed flakes in these runs. Lint, type checks, builds and vet passed. An earlier workspace interruption and Go VCS stamping failure were excluded. Set GOFLAGS=-buildvcs=false for archives without .git. Gateway coverage 94.51%, training 98% separately, projection 53.9%. See [verification](verification.md) for exclusions. Next expand Go tests and prepare operations.
 
+Step 28 suite verified at 57c23803712b72a8a351ee982d4063fbb1121254. Two fresh projection archives then passed five Go tests, vet and build. Statement coverage rose to 82.4%. The suite now contains 223 cases. Next Step 29.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup

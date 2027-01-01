@@ -120,32 +120,33 @@ func consume(ctx context.Context, client *kgo.Client, s sink) error {
 func main() {
 	publish := flag.Bool("publish", false, "publish synthetic JSONL from stdin")
 	flag.Parse()
-	opts := []kgo.Opt{kgo.SeedBrokers("127.0.0.1:9092"), kgo.AllowAutoTopicCreation()}
-	if !*publish {
+	if err := run(context.Background(), *publish, os.Stdin, "127.0.0.1:9092", sink{"http://127.0.0.1:8123", os.Getenv("CLICKHOUSE_PASSWORD")}); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run(ctx context.Context, publish bool, input io.Reader, broker string, s sink) error {
+	opts := []kgo.Opt{kgo.SeedBrokers(broker), kgo.AllowAutoTopicCreation()}
+	if !publish {
 		opts = append(opts, kgo.ConsumeTopics(topic), kgo.ConsumerGroup("sentinel-projection"), kgo.DisableAutoCommit(), kgo.BlockRebalanceOnPoll())
 	}
 	client, err := kgo.NewClient(opts...)
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	defer client.Close()
-	ctx := context.Background()
-	if *publish {
-		if err = produce(ctx, client, os.Stdin); err != nil {
-			log.Fatal(err)
-		}
-		return
+	if publish {
+		return produce(ctx, client, input)
 	}
-	s := sink{"http://127.0.0.1:8123", os.Getenv("CLICKHOUSE_PASSWORD")}
 	if s.password == "" {
-		log.Fatal("set CLICKHOUSE_PASSWORD")
+		return errors.New("set CLICKHOUSE_PASSWORD")
 	}
 	if err = s.write(ctx, createTable, nil); err != nil {
-		log.Fatal(err)
+		return err
 	}
 	for {
 		if err = consume(ctx, client, s); err != nil {
-			log.Fatal(err)
+			return err
 		}
 	}
 }

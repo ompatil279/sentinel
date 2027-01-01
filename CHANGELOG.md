@@ -47,3 +47,4 @@
 - Step 27 adds an optional SSO assurance requirement, private response headers and a controlled tenant/role matrix.
 - Adds locked Python and npm dependency audits plus redacted Gitleaks history scanning to CI.
 - Step 28 checks all five roles, all fifteen lab scenarios, Pune shift boundaries and PDF-to-graph case identity. CI retains test evidence and gates gateway line coverage.
+- Step 28 adds projection batch, invalid input, schema startup and exhausted retry checks with a local broker fixture.
