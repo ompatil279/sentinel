@@ -59,7 +59,15 @@ Leave OIDC_ISSUER unset for offline mode. For an authorized test provider config
 
 An operator can run `PYTHONPATH=services/api-gateway uv run python -m gateway.provision` to bind a new synthetic Viewer to a specific issuer, provider subject and organization UUID. Password users are separate. The local tests mock provider responses. Verify the actual provider policy and callback in an authorized environment before rollout.
 
-After migration and sign-in, choose Command Centre. Use Ctrl+K or Command+K for the palette. Use the sliders button to hide or move widgets. Save layout writes only your active membership preferences.
+### Command Centre
+
+[Desktop](docs/screenshots/insights-1440.png) · [Mobile](docs/screenshots/insights-390.png) · [Light mode](docs/screenshots/insights-light-1440.png)
+
+After migration and sign-in, choose Command Centre. Use Ctrl+K or Command+K for the palette. Use the sliders button to hide or move widgets. Save layout writes only your active membership preferences. Type a module name such as “report” to navigate directly. On phones, Tools jumps to grouped workspace links.
+
+Use 1h, 24h or 7d to compare event receipts with the immediately preceding period. The severity ring covers all events in the selected window. In Throughput, filter by Low (0–1), Medium (2–3) or High (4–5). Toggle Previous to hide the comparison. The percentage shows the change in period totals for the selected band. Peak selects the busiest current interval. Drag across the plot or focus the slider and use arrow keys to compare counts at the same relative position. Times are UTC interval ends.
+
+CSV downloads all 60 intervals and all severity counts, without event payloads or identifiers. Refresh workspace reloads the current period and resets the chart controls. The preview uses a fixed synthetic fortnight. The [comparison contract](docs/api.md#event-comparison) describes receipt-time boundaries.
 
 Migration 003 needs a dedicated local cluster with permission to create the restricted sentinel_telemetry role. See docs/architecture.md for the trust boundary.
 

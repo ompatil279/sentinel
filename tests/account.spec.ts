@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { execFileSync } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 for (const width of [390, 1440])
   test("organization lifecycle " + width, async ({ page }) => {
@@ -51,7 +52,68 @@ with connect() as db:
       fullPage: true,
     });
     expect(await page.evaluate(() => document.body.scrollWidth)).toBe(width);
+    const chart = page.locator(".compare");
+    const comparison = (
+      await (await page.request.get("/api/dashboard/summary")).json()
+    ).comparison as number[][];
+    const high = comparison.slice(30).map((row) => row[2]);
+    const distribution = page.getByRole("group", {
+      name: "Severity distribution",
+    });
+    await expect(distribution.locator("strong").last()).toHaveText(
+      high.reduce((a, b) => a + b, 0).toLocaleString("en-US"),
+    );
+    await chart.getByRole("button", { name: "High", exact: true }).click();
+    await expect(chart.locator("b")).toHaveText(
+      high.reduce((x, y) => x + y, 0).toLocaleString("en-US") + " events",
+    );
+    await chart.getByText("Peak").press("Enter");
+    const cursor = chart.getByRole("slider");
+    await expect(cursor).toHaveValue(String(high.indexOf(Math.max(...high))));
+    await page.screenshot({
+      path: "test-results/insights-" + width + ".png",
+      fullPage: true,
+    });
+    await cursor.press("Home");
+    await cursor.press("ArrowRight");
+    await expect(cursor).toHaveValue("1");
+    const toggle = chart.getByText("Previous", { exact: true });
+    await toggle.click();
+    await expect(chart.locator("polyline")).toHaveCount(1);
+    await toggle.click();
+    await expect(chart.locator("polyline")).toHaveCount(2);
+    const download = page.waitForEvent("download");
+    await chart.getByText("CSV", { exact: true }).click();
+    const csv = await readFile(await (await download).path(), "utf8");
+    const rows = csv.split("\r\n").slice(1);
+    expect(rows.map((row) => row.split(",").slice(3).map(Number))).toEqual(
+      comparison,
+    );
+    expect(rows[0]).toContain("preview,2026-01-13T00:00:00.000Z");
+    const theme = page.getByLabel("Switch theme");
+    await theme.click();
+    await page.screenshot({
+      path: "test-results/insights-light-" + width + ".png",
+      fullPage: true,
+    });
+    await theme.click();
+    await page.route(
+      "**/api/dashboard/summary?window=24h",
+      (r) => r.fulfill({ status: 503, json: {} }),
+      { times: 1 },
+    );
+    await page.getByLabel("Refresh workspace").click();
+    await expect(page.locator("main").getByRole("alert")).toContainText(
+      "Cannot load",
+    );
+    await page.getByText("Retry", { exact: true }).click();
+    await expect(chart).toBeVisible();
     await page.keyboard.press("Control+k");
+    await page.getByLabel("Find a command").fill("report");
+    await expect(
+      page.getByRole("link", { name: "Report library" }),
+    ).toHaveAttribute("href", "/reports");
+    await page.getByLabel("Find a command").clear();
     await page.getByText("Show 7d").click();
     await expect(page.locator(".Incidents b")).toHaveText("0");
     const summary = await (

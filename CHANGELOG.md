@@ -54,3 +54,4 @@
 - Step 30 adds a continuous NovaTech walkthrough through approval and PDF case verification.
 - Step 30 documents the architecture, five model cards, module tests, deployment gaps and the complete branch evidence index. Release remains a draft.
 - Command Centre now aggregates adjacent equal-length windows by severity under the existing workspace policies.
+- Command Centre adds grouped navigation, palette shortcuts, severity distribution, interactive period comparisons, peak selection and aggregate CSV download.

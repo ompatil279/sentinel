@@ -32,7 +32,7 @@ GET /api/auth/provider reports whether SSO is enabled. When enabled, GET /api/au
 
 ## Command Centre
 
-GET /api/dashboard/summary?window=24h accepts 1h, 24h and 7d. Each response contains 30 equal time buckets from the same synthetic week and an event total equal to their sum. Posture, incident count, risk and SLA are illustrative values by window. Endpoint and source cards represent the end of the sample.
+GET /api/dashboard/summary?window=24h accepts 1h, 24h and 7d. The trend contains 30 equal current-period buckets. Their sum equals events. See [event comparison](#event-comparison) for the paired periods. Cases, SLA and inventory use the workspace even during preview.
 
 POST /api/dashboard/layout accepts organization (the current UUID) and widgets (a nonempty ordered subset of the seven widget names). Send the same CSRF and Origin headers as identity requests. A stale organization returns 409. The session determines both preference keys.
 
@@ -48,7 +48,7 @@ gateway.sim writes an inventory, events.jsonl with v1 envelopes, a separate labe
 
 Owner POST /api/dashboard/ingest takes organization and records (1–500 v1 envelopes). Supply the session, challenge header and Origin as for invitations. A mismatched active organization returns 409. Records must belong to that tenant or use the reserved NovaTech generator UUID with synthetic provenance. Only register demo references in a disposable organization. The server sets received_at and permits only known categories, office names, bounded transfer counts and UUID application/server references in the payload. The result separates accepted and duplicate event IDs from rejected zero-based indices. Rejections store no original payload.
 
-The worker publishes ordered cursor IDs per organization to the durable feed. Retryable projection failures back off for 1, 2, 4 and 8 seconds before the fifth and last attempt. Inspect undelivered event_outbox rows with attempts=5 for intervention. GET /api/dashboard/summary uses stored receipt-time buckets and source freshness when stored=true. Other summary cards still use fixtures.
+The worker publishes ordered cursor IDs per organization to the durable feed. Retryable projection failures back off for 1, 2, 4 and 8 seconds before the fifth and last attempt. Inspect undelivered event_outbox rows with attempts=5 for intervention. GET /api/dashboard/summary uses stored receipt-time buckets and source freshness when stored=true. Stored workspaces use calculated risk and posture. In preview, traffic, source health and scores are illustrative.
 
 Connect to /api/dashboard/stream?cursor=0 using a same-origin WebSocket with the signed-in cookie. Messages contain organization and up to 250 redacted events. Reconnect with the last processed cursor_id, never an event timestamp. Access is rechecked each poll.
 

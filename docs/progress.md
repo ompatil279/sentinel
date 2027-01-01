@@ -212,3 +212,7 @@ Step 04 checks completed with 12 Python and 11 Chromium tests, lint, types and p
 ## Post-merge · Period comparison
 
 Started sentinel/insights from merged main cbec3dba5a8f7eb0304667ef0221bb1e53816582. The gateway now compares adjacent receipt windows by severity. All 192 gateway tests passed against disposable PostgreSQL, including three period-specific fixtures. Next connect the interactive chart and verify layouts at both widths.
+
+## Command Centre redesign
+
+Comparison API verified at e6a61a2b4bdab72cfbadec93bd8af363370b8cab. Added grouped navigation, palette search, a severity ring, interval inspection, peak selection, prior-period overlay and CSV. Lint, types and production build passed. All 35 existing Chromium tests passed with expanded account checks at both widths. A separate 36th test checked loading and an empty current period against prior activity. Exports matched the API for every bucket. The [desktop](screenshots/insights-1440.png), [phone](screenshots/insights-390.png), [light desktop](screenshots/insights-light-1440.png) and [light phone](screenshots/insights-light-390.png) captures use the synthetic preview. Refresh is manual. Recheck the remote branch and hosted CI before merge.

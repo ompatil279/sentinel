@@ -1,4 +1,5 @@
 "use client";
+import { Comparison, SeverityMix } from "./comparison";
 import Sage from "../sage";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -13,9 +14,22 @@ import {
   SlidersHorizontal,
   Command,
   ArrowUp,
+  ChartNoAxesCombined,
+  FolderSearch,
+  BrainCircuit,
+  Fingerprint,
+  Cloud,
+  BookOpenCheck,
+  FileChartColumn,
+  Workflow,
+  Plug,
+  HeartPulse,
+  PanelsTopLeft,
+  Search,
+  RefreshCw,
 } from "lucide-react";
 import { Summary, widgets, type Widget } from "@sentinel/shared-types";
-import { Navigation, Button, Trend } from "@sentinel/ui";
+import { Navigation, Button } from "@sentinel/ui";
 import "./dashboard.css";
 const icons = {
   Posture: ShieldCheck,
@@ -30,18 +44,7 @@ function metric(data: Summary, key: Widget) {
   const number = (n: number) => n.toLocaleString("en-US");
   switch (key) {
     case "Throughput":
-      return (
-        <>
-          <b>
-            {number(data.events)} <small>events</small>
-          </b>
-          <Trend label="Events per interval" values={data.trend} />
-          <div className="flex justify-between mt-3">
-            <span>{data.window} ago</span>
-            <span>End of sample</span>
-          </div>
-        </>
-      );
+      return <Comparison data={data} />;
     case "Sources":
       return Object.entries(data.sources).map(([name, value]) => (
         <div key={name} className="source">
@@ -91,6 +94,7 @@ function metric(data: Summary, key: Widget) {
 }
 export default function Centre() {
   const [data, set] = useState<Summary | null>(null);
+  const [revision, refresh] = useState(0);
   const [period, change] = useState("24h");
   const [error, warn] = useState("");
   const [draft, edit] = useState<Widget[]>([]);
@@ -134,7 +138,7 @@ export default function Centre() {
       window.removeEventListener("keydown", key);
       window.removeEventListener("pageshow", restore);
     };
-  }, [period]);
+  }, [period, revision]);
   function choose(p: string) {
     palette.current?.close();
     search("");
@@ -183,6 +187,23 @@ export default function Centre() {
   const commands = periods.filter((p) =>
     ("Show " + p).toLowerCase().includes(query.toLowerCase()),
   );
+  const destinations = [
+    ["Investigations", "/cases"],
+    ["Report library", "/reports"],
+    ["Explore risk factors", "/risk"],
+    ["Cloud audit", "/cloud"],
+    ["Service operations", "/operations"],
+    ["Behaviour profiles", "/behavior"],
+    ["Simulation lab", "/lab"],
+    ["Approvals", "/workflows"],
+    ["Endpoint inventory", "/endpoints"],
+    ["Model evaluation", "/evaluation"],
+    ["Integrations", "/integrations"],
+    ["Internal compliance", "/governance"],
+  ].filter(
+    ([title]) =>
+      query.trim() && title.toLowerCase().includes(query.trim().toLowerCase()),
+  );
   const logs = "search logs".includes(query.toLowerCase());
   const account = "Account settings"
     .toLowerCase()
@@ -194,7 +215,8 @@ export default function Centre() {
           aria-label="Command palette"
           onClick={() => palette.current?.showModal()}
         >
-          <Command size={16} /> K
+          <Command size={16} />
+          <span>K</span>
         </button>
         <Link href="/events">Live events</Link>
         <Link href="/account">Account</Link>
@@ -210,66 +232,162 @@ export default function Centre() {
           )
         ) : (
           <>
-            <div className="label">
-              {data.name} ·{" "}
-              {data.stored
-                ? "Workspace events, cases, scores and inventory"
-                : "Synthetic preview · Cases, SLA and inventory from workspace"}
-            </div>
-            <div className="toolbar">
-              <h1>Command Centre</h1>
-              <div className="flex gap-2">
-                {periods.map((p) => (
-                  <button
-                    key={p}
-                    aria-pressed={p === period}
-                    onClick={() => choose(p)}
-                  >
-                    {p}
-                  </button>
-                ))}
-                <button
-                  aria-label="Customize widgets"
-                  onClick={() => {
-                    edit(data.widgets);
-                    warn("");
-                    dialog.current?.showModal();
-                  }}
-                >
-                  <SlidersHorizontal size={18} />
-                </button>
+            <div className="console">
+              <nav
+                aria-label="Workspace tools"
+                className="tools"
+                id="workspace-tools"
+              >
+                <span>Workspace</span>
+                <Link href="/dashboard" aria-current="page">
+                  <PanelsTopLeft size={16} />
+                  Overview
+                </Link>
+                <Link href="/search">
+                  <Search size={16} />
+                  Event search
+                </Link>
+                <Link href="/risk">
+                  <ChartNoAxesCombined size={16} />
+                  Explore risk factors →
+                </Link>
+                <Link href="/cases">
+                  <FolderSearch size={16} />
+                  Investigations →
+                </Link>
+                <span>Intelligence</span>
+                <Link href="/evaluation">
+                  <BrainCircuit size={16} />
+                  Model evaluation →
+                </Link>
+                <Link href="/behavior">
+                  <Fingerprint size={16} />
+                  Behaviour profiles →
+                </Link>
+                <Link href="/endpoints">
+                  <Monitor size={16} />
+                  Endpoint inventory →
+                </Link>
+                <Link href="/cloud">
+                  <Cloud size={16} />
+                  Cloud audit →
+                </Link>
+                <span>Management</span>
+                <Link href="/governance">
+                  <BookOpenCheck size={16} />
+                  Internal compliance →
+                </Link>
+                <Link href="/reports">
+                  <FileChartColumn size={16} />
+                  Reports →
+                </Link>
+                <Link href="/workflows">
+                  <Workflow size={16} />
+                  Approvals →
+                </Link>
+                <Link href="/integrations">
+                  <Plug size={16} />
+                  Integrations →
+                </Link>
+                <Link href="/operations">
+                  <HeartPulse size={16} />
+                  Service operations →
+                </Link>
+              </nav>
+              <div className="board">
+                <div className="label">
+                  {data.name} ·{" "}
+                  {data.stored ? "Workspace data" : "Synthetic preview"}
+                </div>
+                <div className="toolbar">
+                  <h1>Command Centre</h1>
+                  <a href="#workspace-tools" className="jump">
+                    Tools ↓
+                  </a>
+                  <div className="flex gap-2">
+                    <button
+                      aria-label="Refresh workspace"
+                      title="Refresh workspace"
+                      onClick={() => {
+                        set(null);
+                        warn("");
+                        refresh((n) => n + 1);
+                      }}
+                    >
+                      <RefreshCw size={16} />
+                    </button>
+                    {periods.map((p) => (
+                      <button
+                        key={p}
+                        aria-pressed={p === period}
+                        onClick={() => choose(p)}
+                      >
+                        {p}
+                      </button>
+                    ))}
+                    <button
+                      aria-label="Customize widgets"
+                      onClick={() => {
+                        edit(data.widgets);
+                        warn("");
+                        dialog.current?.showModal();
+                      }}
+                    >
+                      <SlidersHorizontal size={18} />
+                    </button>
+                  </div>
+                </div>
+                <div className="assist">
+                  <div>
+                    <span>RECEIPT TIME · UTC</span>
+                    <p>
+                      {data.stored
+                        ? "Events received through " +
+                          new Date(data.as_of)
+                            .toISOString()
+                            .slice(0, 16)
+                            .replace("T", " ")
+                        : "Sample traffic and scores · Cases and inventory from workspace"}
+                    </p>
+                  </div>
+                  <SeverityMix data={data} />
+                  <Sage />
+                </div>
+                <div className="widgets" id="metrics">
+                  {data.widgets.map((key) => {
+                    const Icon = icons[key];
+                    return (
+                      <section className={"widget " + key} key={key}>
+                        <h2>
+                          <Icon size={18} />
+                          {key}
+                        </h2>
+                        {metric(data, key)}
+                        {(key === "Posture" ||
+                          key === "Risk" ||
+                          (key === "Endpoints" && data.monitored > 0) ||
+                          (key === "SLA" && data.incidents > 0)) && (
+                          <div className="track" aria-hidden="true">
+                            <i
+                              style={{
+                                width:
+                                  (key === "Posture"
+                                    ? data.posture
+                                    : key === "Risk"
+                                      ? data.risk
+                                      : key === "Endpoints"
+                                        ? (100 * data.endpoints) /
+                                          data.monitored
+                                        : data.sla) + "%",
+                              }}
+                            />
+                          </div>
+                        )}
+                      </section>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-            <nav
-              aria-label="Workspace tools"
-              className="flex flex-wrap gap-4 mb-5 text-sm"
-            >
-              <Link href="/risk">Explore risk factors →</Link>
-              <Link href="/cases">Investigations →</Link>
-              <Link href="/evaluation">Model evaluation →</Link>
-              <Link href="/behavior">Behaviour profiles →</Link>
-              <Link href="/endpoints">Endpoint inventory →</Link>
-              <Link href="/cloud">Cloud audit →</Link>
-              <Link href="/governance">Internal compliance →</Link>
-              <Link href="/reports">Reports →</Link>
-              <Link href="/workflows">Approvals →</Link>
-              <Link href="/integrations">Integrations →</Link>
-              <Link href="/operations">Service operations →</Link>
-              <Sage />
-            </nav>
-            <div className="widgets">
-              {data.widgets.map((key) => {
-                const Icon = icons[key];
-                return (
-                  <section className={"widget " + key} key={key}>
-                    <h2>
-                      <Icon size={18} />
-                      {key}
-                    </h2>
-                    {metric(data, key)}
-                  </section>
-                );
-              })}
             </div>
             <dialog
               ref={dialog}
@@ -347,9 +465,15 @@ export default function Centre() {
               ))}
               {logs && <Link href="/search">Search logs</Link>}
               {account && <Link href="/account">Account settings</Link>}
-              {!account && !logs && !commands.length && (
-                <span>No commands found</span>
-              )}
+              {destinations.map(([title, href]) => (
+                <Link href={href} key={href}>
+                  {title}
+                </Link>
+              ))}
+              {!destinations.length &&
+                !account &&
+                !logs &&
+                !commands.length && <span>No commands found</span>}
               <button onClick={() => palette.current?.close()}>Close</button>
             </dialog>
           </>
