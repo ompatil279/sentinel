@@ -183,3 +183,9 @@ GET /api/dashboard/integrations lists adapters, preferences, recent delivery att
 - /dispatch processes up to 300 due local messages for this investigator. Eligible authorized alerts include existing history. Quiet hours defer attempts. Retries are eligible after 1, 2, 4 or 8 minutes. Delivery means a local payload was stored. Lab writes are blocked. No network destination or credential value is accepted.
 
 Private API responses use private, no-store caching and no-referrer and nosniff response policies. With SENTINEL_SSO_ONLY=1, password login, invitation creation and acceptance return 403. Password sessions cannot access private endpoints in this mode.
+
+## Operations
+
+GET `/api/dashboard/operations` requires an Owner or Admin session outside the public lab. Each inspection writes an audit entry. Pending excludes deliveries stalled after five attempts. The twelve UTC hour buckets count outbox entries by creation time, with delivered status at inspection time. Empty queues cannot establish worker liveness.
+
+GET `/metrics` and `/traces` are private gateway ports of entry for a machine operator. Set METRICS_TOKEN to at least 32 random characters and use a Bearer header over a trusted private connection. Without configuration both return 403. Never route these paths through public ingress. Match X-Trace-ID to one of the most recent 128 OpenTelemetry HTTP spans per process. Only route templates, elapsed milliseconds, response code and trace ID are retained. No remote collector is enabled. The Prometheus histogram measures time to response headers, excluding body transfer and WebSockets.

@@ -23,6 +23,8 @@ from .ingest import router as ingestion
 from .integrations import router as integrations_router
 from .lab import router as lab_router
 from .oidc import configure
+from .operations import observe
+from .operations import router as operations_router
 from .reports import router as reports_router
 from .risk import router as risk_router
 from .sage import router as sage_router
@@ -113,3 +115,6 @@ app.include_router(evaluation_router)
 app.include_router(detection)
 app.include_router(workflow_router)
 app.include_router(integrations_router)
+
+app.include_router(operations_router)
+app.middleware("http")(observe)

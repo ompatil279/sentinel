@@ -1,0 +1,18 @@
+groups:
+  - name: sentinel
+    rules:
+      - alert: SentinelOffline
+        expr: up{job="sentinel"} == 0
+        for: 1m
+        annotations:
+          summary: Check gateway health, network and scrape credentials
+      - alert: SentinelServerFailures
+        expr: sum(increase(sentinel_request_seconds_count{job="sentinel",code=~"5.."}[5m])) > 5
+        for: 1m
+        annotations:
+          summary: Check database readiness and local gateway traces
+      - alert: SentinelSlowResponses
+        expr: histogram_quantile(0.95, sum by (le) (rate(sentinel_request_seconds_bucket{job="sentinel"}[5m]))) > 2
+        for: 5m
+        annotations:
+          summary: Check gateway response times and database contention

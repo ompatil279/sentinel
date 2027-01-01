@@ -48,3 +48,4 @@
 - Adds locked Python and npm dependency audits plus redacted Gitleaks history scanning to CI.
 - Step 28 checks all five roles, all fifteen lab scenarios, Pune shift boundaries and PDF-to-graph case identity. CI retains test evidence and gates gateway line coverage.
 - Step 28 adds projection batch, invalid input, schema startup and exhausted retry checks with a local broker fixture.
+- Step 29 adds audited queue health, bounded gateway spans, protected metrics, four Grafana panels and three alert rules.

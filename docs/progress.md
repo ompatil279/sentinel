@@ -154,6 +154,10 @@ Step 27 CI verified at 2174014434f1c0b0a6287fc2dfd7c2a91fd2ccc5. Two clean stage
 
 Step 28 suite verified at 57c23803712b72a8a351ee982d4063fbb1121254. Two fresh projection archives then passed five Go tests, vet and build. Statement coverage rose to 82.4%. The suite now contains 223 cases. Next Step 29.
 
+## Step 29 · Telemetry
+
+Projection verified at df31a437e0245e8ffd8899789d85146656055652. Gateway suite passed 189 tests with 94.69% coverage. Parsed monitoring YAML and four Grafana panels. No live Prometheus or Grafana run. Next verify admin UI and recovery.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup

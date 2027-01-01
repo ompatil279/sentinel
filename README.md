@@ -209,3 +209,7 @@ Apply migration 018 before restarting the gateway. For provisioned provider acco
 ## Acceptance suite
 
 See [verification](docs/verification.md) for clean runs, coverage boundaries and the isolated database outage check.
+
+## Gateway monitoring
+
+After `uv sync --locked`, supply METRICS_TOKEN through a private runtime secret. See [operator access](docs/api.md#operations). Use [Prometheus](infrastructure/monitoring/prometheus.yml) with the [alert rules](infrastructure/monitoring/alerts.yml) and import the [Grafana dashboard](infrastructure/monitoring/gateway.json) with Prometheus data source UID sentinel-prom. Keep dashboards private. Alerts evaluate locally without outbound delivery.

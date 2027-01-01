@@ -240,3 +240,42 @@ def test_shift_boundary(hour: int, minute: int, hit: bool) -> None:
     }
     assert bool(evaluate([event], w)) == hit
     assert quiet(22, 6, hour) == hit
+
+
+@pytest.mark.parametrize("role", ROLES)
+def test_operations_access(actor: tuple[TestClient, str], role: str) -> None:
+    c, org = actor
+    response = c.get(ROOT + "operations")
+    if role in ("Admin", "Owner"):
+        assert response.status_code == 200
+        assert response.json()["pending"] == 0
+        assert len(response.json()["history"]) == 12
+        with connect() as db:
+            assert db.execute(
+                "SELECT 1 FROM audit_logs WHERE org_id=%s AND action='operations.inspect'",
+                (org,),
+            ).fetchone()
+    else:
+        assert response.status_code == 403
+
+
+def test_operator_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    c = TestClient(app)
+    monkeypatch.delenv("METRICS_TOKEN", raising=False)
+    assert c.get("/metrics").status_code == 403
+    key = secrets.token_hex(24)
+    monkeypatch.setenv("METRICS_TOKEN", key)
+    assert c.get("/traces").status_code == 403
+    trace = c.get("/missing/private-marker?secret=private-marker").headers["X-Trace-ID"]
+    headers = {"Authorization": "Bearer " + key}
+    result = c.get("/traces", headers=headers)
+    assert len(result.json()) <= 128
+    assert any(item["trace"] == trace and item["code"] == 404 for item in result.json())
+    metrics = c.get("/metrics", headers=headers)
+    assert (
+        'sentinel_request_seconds_count{code="404",route="unmatched"}' in metrics.text
+    )
+    assert (
+        "private-marker" not in result.text + metrics.text
+        and key not in result.text + metrics.text
+    )
