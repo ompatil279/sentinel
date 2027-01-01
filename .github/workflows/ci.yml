@@ -5,7 +5,7 @@ permissions:
 jobs:
   foundation:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,13 +23,23 @@ jobs:
       - run: |
           uv run ruff check services tests
           uv run mypy services tests
-          uv run pytest -q
+          uv run pytest -q --cov=gateway --cov-report=term-missing --cov-report=xml:coverage.xml --cov-fail-under=80 --junitxml=gateway.xml
           npm run lint
           npm run typecheck
           npm run build
       - run: |
           npx playwright install --with-deps chromium
-          npx playwright test
+          PLAYWRIGHT_JUNIT_OUTPUT_NAME=browser.xml npx playwright test --reporter=list,junit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sentinel-checks
+          retention-days: 7
+          path: |
+            coverage.xml
+            gateway.xml
+            browser.xml
+            test-results/*.png
       - run: |
           uv run uvicorn gateway.main:app --app-dir services/api-gateway &
           curl --retry 10 --retry-connrefused -fsS localhost:8000/ready
@@ -49,7 +59,7 @@ jobs:
           cache-dependency-path: services/projection/go.sum
       - run: |
           go vet ./...
-          go test ./...
+          go test -count=1 -cover ./...
           go build -o "$RUNNER_TEMP/projection" .
   evaluation:
     runs-on: ubuntu-latest

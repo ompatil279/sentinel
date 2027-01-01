@@ -444,6 +444,23 @@ def test_case_replay(owner: tuple[TestClient, dict[str, str]]) -> None:
     assert item["identity"] == "Employee-024" and item["asset"] == "LAPTOP-104"
     graph_path = root + "graph/" + cid
     info = c.get(graph_path).json()
+    import io
+
+    from pypdf import PdfReader
+
+    job = c.post(
+        root + "reports",
+        json={
+            "organization": str(org),
+            "template": "incident",
+            "request_id": str(uuid4()),
+        },
+    ).json()
+    pdf = PdfReader(io.BytesIO(c.get(root + "reports/" + job["id"] + "/pdf").content))
+    case_ref = next(
+        n["id"].split(":", 1)[1] for n in info["nodes"] if n["kind"] == "Case"
+    )
+    assert case_ref == cid and case_ref in pdf.pages[0].extract_text()
     assert {n["kind"] for n in info["nodes"]} == {
         "Case",
         "Account",

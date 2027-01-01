@@ -16,3 +16,8 @@ data/
 weights/
 *.pt
 *.pkl
+
+.coverage*
+coverage.xml
+browser.xml
+gateway.xml
