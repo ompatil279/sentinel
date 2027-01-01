@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
+  output: process.env.SENTINEL_CONTAINER === "1" ? "standalone" : undefined,
   async rewrites() {
     return [
       {

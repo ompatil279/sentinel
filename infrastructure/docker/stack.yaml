@@ -1,0 +1,74 @@
+x-backend: &backend
+  profiles: [app]
+  build:
+    context: ../..
+    dockerfile: infrastructure/docker/api.Dockerfile
+  image: sentinel-api:local
+  environment:
+    DATABASE_URL: postgresql://sentinel:${POSTGRES_PASSWORD:?Use a URL-safe password}@postgres:5432/postgres
+  mem_limit: 512m
+  cpus: 1
+  restart: on-failure
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  migrate:
+    <<: *backend
+    restart: "no"
+    command: ["python", "-m", "gateway.db"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  gateway:
+    <<: *backend
+    environment:
+      DATABASE_URL: postgresql://sentinel:${POSTGRES_PASSWORD}@postgres:5432/postgres
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 5
+  ingest:
+    <<: *backend
+    command: ["python","-m","gateway.ingest"]
+  reports:
+    <<: *backend
+    command: ["python","-m","gateway.reports"]
+  dashboard:
+    profiles: [app]
+    image: sentinel-web:local
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/web.Dockerfile
+    ports: ["127.0.0.1:3000:3000"]
+    cpus: 1
+    mem_limit: 768m
+    depends_on:
+      gateway:
+        condition: service_healthy
+  prometheus:
+    profiles: [monitor]
+    image: prom/prometheus:v3.5.0
+    ports: ["127.0.0.1:9090:9090"]
+    secrets: [metrics_token]
+    volumes:
+      - ../monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+  grafana:
+    profiles: [monitor]
+    image: grafana/grafana:12.2.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_password
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    ports: ["127.0.0.1:3001:3000"]
+    secrets: [grafana_password]
+secrets:
+  metrics_token:
+    environment: METRICS_TOKEN
+  grafana_password:
+    environment: GRAFANA_PASSWORD

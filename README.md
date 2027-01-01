@@ -214,3 +214,7 @@ See [verification](docs/verification.md) for clean runs, coverage boundaries and
 
 After `uv sync --locked`, supply METRICS_TOKEN through a private runtime secret. See [operator access](docs/api.md#operations). Use [Prometheus](infrastructure/monitoring/prometheus.yml) with the [alert rules](infrastructure/monitoring/alerts.yml) and import the [Grafana dashboard](infrastructure/monitoring/gateway.json) with Prometheus data source UID sentinel-prom. Keep dashboards private. Alerts evaluate locally without outbound delivery.
 Owners and admins can open Service operations at `/operations` to inspect hourly outbox counts, stalled deliveries and service probes.
+
+## Deployment rehearsal
+
+See the [operations runbook](docs/operations.md) for build profiles, probes, Kubernetes jobs, encrypted recovery and rollback limits.

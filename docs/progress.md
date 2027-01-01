@@ -160,6 +160,10 @@ Projection verified at df31a437e0245e8ffd8899789d85146656055652. Gateway suite p
 
 Monitoring verified at 30a29d531dc10126a82d43512f8fd9de4a8534cb. Both operations browser checks passed with 80 synthetic deliveries, empty state, keyboard refresh and recovery from 503. Production build, lint and type checks passed. [Desktop](screenshots/ops-1440.png) · [Mobile](screenshots/ops-390.png). Next packaging and recovery.
 
+## Step 29 receipt
+
+UI verified at aa2896cc2adaf79c55839231f801102c185529da. Next standalone build served the landing page and included the gateway rewrite. Lint and types passed. Local PostgreSQL startup, worker restart, failed readiness, encrypted restore and previous gateway startup passed. 43 counts matched in 767 ms on the tiny fixture. [Runbook](operations.md) records parsed manifests, seven Kubernetes schema checks and outstanding container and cluster validation. Next Step 30.
+
 ## Guide sequence
 
 - [x] 01 · Project architecture and GitHub setup
@@ -190,7 +194,7 @@ Monitoring verified at 30a29d531dc10126a82d43512f8fd9de4a8534cb. Both operations
 - [x] 26 · Performance optimization
 - [x] 27 · Security and privacy review
 - [x] 28 · Automated testing
-- [ ] 29 · Deployment and monitoring
+- [x] 29 · Deployment and monitoring
 - [ ] 30 · Documentation and demonstration
 
 Step 04 checks completed with 12 Python and 11 Chromium tests, lint, types and production build. Authlib and Starlette reported HTTPX deprecation warnings.

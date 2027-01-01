@@ -50,3 +50,4 @@
 - Step 28 adds projection batch, invalid input, schema startup and exhausted retry checks with a local broker fixture.
 - Step 29 adds audited queue health, bounded gateway spans, protected metrics, four Grafana panels and three alert rules.
 - Step 29 adds a keyboard-accessible operations view with hourly counts and refresh recovery.
+- Step 29 packages the standalone dashboard, API and workers with Compose profiles, Kubernetes resources and an isolated recovery drill.
